@@ -1,0 +1,43 @@
+filters:
+  and:
+    - file.inFolder("Books")
+formulas:
+  size: 'if(bookThickness, [bookWidth, bookHeight, bookThickness].join(" × ") + " mm", "")'
+  stars: 'if(myRate, "★".repeat(myRate), "")'
+properties:
+  formula.size:
+    displayName: 크기
+  formula.stars:
+    displayName: 별점
+views:
+  - type: cards
+    name: 표지
+    order:
+      - file.name
+      - author
+    image: note.cover_url
+    imageAspectRatio: 1.5
+    cardSize: 150
+  - type: cards
+    name: 책등
+    filters:
+      and:
+        - '!note.spine_url.isEmpty()'
+    order: []
+    image: note.spine_url
+    imageFit: contain
+    imageAspectRatio: 9
+    cardSize: 34
+  - type: table
+    name: 추천인별
+    groupBy:
+      property: recommended_by
+      direction: ASC
+    order:
+      - file.name
+      - author
+      - formula.stars
+      - status
+      - formula.size
+      - totalPage
+      - keywords
