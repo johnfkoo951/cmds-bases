@@ -1,0 +1,10 @@
+node_modules/
+main.js
+.DS_Store
+web/.next/
+web/node_modules/
+web/.env*
+web/next-env.d.ts
+.vercel
+*.tsbuildinfo
+local/

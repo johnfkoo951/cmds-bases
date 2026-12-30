@@ -1,0 +1,116 @@
+/* Shared by the Obsidian view and the website. --s is pixels per millimetre. */
+.cbs-shelf {
+	--board: #b8926a;
+	--board-edge: #8f6d49;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+}
+/* Small groups share a shelf: each asks for the width of its books and grows into what is left. */
+.cbs-groups { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 26px; row-gap: 26px; }
+.cbs-group { flex: 1 1 min(100%, max(118px, calc(var(--sum) * var(--s, 1) * 1px + var(--n) * 1px))); min-width: 0; --s: 1; }
+.cbs-group-name { display: flex; gap: 0.45em; align-items: baseline; white-space: nowrap; }
+.cbs-slot {
+	/* Each book brings its own piece of board, so boards line up under every row at any width. */
+	flex: 1 0 calc(var(--t) * var(--s) * 1px + 1px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	min-width: 0;
+	height: auto;
+	margin: 0;
+	padding: 22px 0 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.cbs-slot.cbs-rest { flex-grow: 99999; flex-basis: 0; cursor: default; }
+.cbs-board {
+	align-self: stretch;
+	height: 13px;
+	background: linear-gradient(var(--board) 0 9px, var(--board-edge) 9px);
+	box-shadow: 0 7px 9px -5px rgb(0 0 0 / 0.28);
+}
+.cbs-spine {
+	position: relative;
+	display: block;
+	width: calc(var(--t) * var(--s) * 1px);
+	height: calc(var(--h) * var(--s) * 1px);
+	overflow: hidden;
+	background: var(--c, #5a6660);
+	color: var(--ink, #fff);
+	border-radius: 1px;
+	transition: transform 0.16s ease-out;
+}
+.cbs-slot:hover .cbs-spine, .cbs-slot:focus-visible .cbs-spine { transform: translateY(calc(var(--s) * -9px)); }
+.cbs-slot:focus-visible { outline: none; }
+.cbs-slot:focus-visible .cbs-spine { box-shadow: 0 0 0 3px var(--focus, #e985a2); }
+.cbs-slot.is-out .cbs-spine { visibility: hidden; }
+.cbs-spine::after {
+	/* The rounding of a real spine, light from the left. */
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgb(0 0 0 / 0.26), rgb(255 255 255 / 0.13) 22%, rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.22));
+	pointer-events: none;
+}
+.cbs-spine img, .cbs-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; object-fit: fill; }
+.cbs-photo { background-repeat: no-repeat; }
+.cbs-lettering {
+	position: absolute;
+	inset: 6% 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6em;
+	writing-mode: vertical-rl;
+	text-orientation: mixed;
+	font-size: calc(var(--fs, 8) * var(--s) * 1px);
+	line-height: 1.15;
+	letter-spacing: 0;
+	white-space: nowrap;
+}
+.cbs-title { flex: 0 1 auto; min-height: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.cbs-by { flex: none; max-height: 34%; font-size: 0.72em; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; }
+
+/* One book, all six sides in true proportion. Turning it from 90deg shows spine first, then cover. */
+.cbs-stage { perspective: 1500px; display: grid; place-items: center; }
+.cbs-book {
+	--W: calc(var(--w) * var(--s) * 1px);
+	--H: calc(var(--h) * var(--s) * 1px);
+	--T: calc(var(--t) * var(--s) * 1px);
+	position: relative;
+	width: var(--W);
+	height: var(--H);
+	transform-style: preserve-3d;
+	transform: rotateX(var(--tilt, 0deg)) rotateY(var(--turn, 28deg));
+	transition: transform 0.75s cubic-bezier(0.2, 0.75, 0.2, 1);
+	touch-action: pan-y;
+	cursor: grab;
+}
+.cbs-book.is-held { transition: none; cursor: grabbing; }
+.cbs-face { position: absolute; overflow: hidden; backface-visibility: hidden; background: var(--c, #5a6660); color: var(--ink, #fff); }
+.cbs-face img { width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; object-fit: fill; display: block; }
+.cbs-front, .cbs-back { inset: 0; }
+.cbs-front { transform: translateZ(calc(var(--T) / 2)); }
+.cbs-back { transform: rotateY(180deg) translateZ(calc(var(--T) / 2)); }
+.cbs-left, .cbs-right { top: 0; left: calc(50% - var(--T) / 2); width: var(--T); height: var(--H); }
+.cbs-left { transform: rotateY(-90deg) translateZ(calc(var(--W) / 2)); }
+.cbs-right { transform: rotateY(90deg) translateZ(calc(var(--W) / 2)); }
+.cbs-top, .cbs-bottom { left: 0; top: calc(50% - var(--T) / 2); width: var(--W); height: var(--T); }
+.cbs-top { transform: rotateX(90deg) translateZ(calc(var(--H) / 2)); }
+.cbs-bottom { transform: rotateX(-90deg) translateZ(calc(var(--H) / 2)); }
+.cbs-right, .cbs-top, .cbs-bottom { background: repeating-linear-gradient(90deg, #f3eee2 0 1px, #ddd5c3 1px 2px); }
+.cbs-top, .cbs-bottom { background: repeating-linear-gradient(0deg, #f3eee2 0 1px, #ddd5c3 1px 2px); }
+.cbs-cover-text { position: absolute; inset: 9% 8%; display: flex; flex-direction: column; gap: 0.6em; font-size: calc(var(--s) * 9px); line-height: 1.3; word-break: keep-all; }
+.cbs-cover-text b { font-size: 1.35em; }
+
+@media (prefers-reduced-motion: reduce) {
+	.cbs-spine, .cbs-book { transition: none; }
+}

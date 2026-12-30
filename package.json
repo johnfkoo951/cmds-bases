@@ -1,0 +1,25 @@
+{
+	"name": "cmds-bookshelf",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Obsidian book notes as a shelf of real spines, in the app and on the web",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test": "node --test --experimental-strip-types tests/*.test.ts",
+		"lint": "eslint src core"
+	},
+	"author": "Yohan Koo (CMDSPACE)",
+	"license": "MIT",
+	"devDependencies": {
+		"@electric-sql/pglite": "^0.6.4",
+		"@types/node": "^22.20.8",
+		"esbuild": "^0.28.2",
+		"eslint": "^9.39.5",
+		"eslint-plugin-obsidianmd": "^0.6.0",
+		"obsidian": "^1.16.0",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.79.0"
+	}
+}

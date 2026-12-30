@@ -1,0 +1,23 @@
+.cbs-view { padding: 4px 16px 40px; --focus: var(--interactive-accent); }
+.cbs-group-name { font-weight: var(--font-semibold); }
+.cbs-count { color: var(--text-faint); font-size: var(--font-ui-small); font-weight: var(--font-normal); }
+.cbs-empty { padding: 48px 0; color: var(--text-muted); }
+.theme-dark .cbs-shelf { --board: #6d5036; --board-edge: #4b3622; }
+.cbs-modal { width: min(820px, 94vw); }
+.cbs-modal .modal-content { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: center; }
+.cbs-modal .cbs-stage { min-height: 420px; }
+.cbs-info h2 { margin: 0 0 4px; line-height: 1.3; word-break: keep-all; }
+.cbs-info p { margin: 0 0 8px; }
+.cbs-sub { color: var(--text-muted); word-break: keep-all; }
+.cbs-line { font-size: var(--font-ui-small); color: var(--text-muted); }
+.cbs-info dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 14px 0; font-size: var(--font-ui-small); }
+.cbs-info dt { color: var(--text-faint); }
+.cbs-info dd { margin: 0; overflow-wrap: anywhere; }
+.cbs-info blockquote { margin: 0 0 14px; }
+.cbs-buttons { display: flex; gap: 14px; align-items: center; }
+.cbs-what { margin: 0; padding-inline-start: 1.2em; font-size: var(--font-ui-small); color: var(--text-muted); }
+.cbs-what li { margin: 4px 0; word-break: keep-all; }
+@media (max-width: 640px) {
+	.cbs-modal .modal-content { grid-template-columns: minmax(0, 1fr); }
+	.cbs-modal .cbs-stage { min-height: 320px; }
+}
