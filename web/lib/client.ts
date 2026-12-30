@@ -19,10 +19,12 @@ const SAYS: Record<string, string> = {
 	bad_name: "이름은 1자에서 40자까지입니다.",
 	too_many_keys: "열쇠는 다섯 개까지 만들 수 있습니다. 안 쓰는 것을 지워 주세요.",
 	not_allowed: "권한이 없습니다.",
+	owner_cannot_leave: "운영자 계정은 여기서 탈퇴할 수 없습니다.",
+	no_room: "지금은 새로 담을 자리가 없습니다. 운영자에게 알려 주세요.",
 };
 
 export async function call<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
-	const { data, error } = await supabase.rpc(name, args);
+	const { data, error } = await supabase.rpc(`bookshelf_${name}`, args);
 	if (!error) return data as T;
 	const code = Object.keys(SAYS).find((k) => error.message === k);
 	throw new Error(code ? SAYS[code] : "연결이 되지 않았습니다. 잠시 뒤에 다시 해 주세요.");

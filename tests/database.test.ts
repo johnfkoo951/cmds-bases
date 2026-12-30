@@ -16,9 +16,10 @@ before(async () => {
 	db = await openDatabase();
 	for (const name of ["yohan", "reader", "third", "fourth", "blocked"]) {
 		id[name] = (await db.query("insert into auth.users (email) values ($1) returning id", [name + "@example.com"])).rows[0].id;
+		await as(name, "my_profile");
 		await as(name, "save_profile", { p_handle: name, p_name: name, p_bio: "" });
 	}
-	await db.query("update app.profiles set is_admin = true where handle = 'yohan'");
+	await db.query("update bookshelf.profiles set is_admin = true where handle = 'yohan'");
 	key = await as("yohan", "create_publish_key", { p_name: "맥북" });
 	await as(null, "publish_books", { p_token: key, p_books: [book(A, { rating: 5, recommendedBy: ["홍길동"] }), book(B)] });
 });
@@ -26,10 +27,10 @@ before(async () => {
 test("tables cannot be reached, even by a signed-in person", async () => {
 	for (const role of ["anon", "authenticated"]) {
 		for (const table of ["profiles", "shelf_books", "comments", "reports", "publish_keys"]) {
-			await fails(/permission denied/, db.transaction(async (tx: any) => { await tx.exec(`set local role ${role}`); await tx.query(`select * from app.${table}`); }));
+			await fails(/permission denied/, db.transaction(async (tx: any) => { await tx.exec(`set local role ${role}`); await tx.query(`select * from bookshelf.${table}`); }));
 		}
 	}
-	await fails(/permission denied/, db.transaction(async (tx: any) => { await tx.exec("set local role anon"); await tx.query("select app.me()"); }));
+	await fails(/permission denied/, db.transaction(async (tx: any) => { await tx.exec("set local role anon"); await tx.query("select bookshelf.me()"); }));
 });
 
 test("a visitor can read but not write", async () => {
@@ -110,7 +111,7 @@ test("handles, names, blocking, keys and leaving", async () => {
 	id.fresh = fresh;
 	assert.match((await as("fresh", "my_profile")).handle, /^reader-[0-9a-f]{8}$/);
 	await fails(/name_required/, as("fresh", "add_comment", { p_key: A, p_body: "이름 없이" }));
-	await db.query("update app.profiles set blocked = true where handle = 'blocked'");
+	await db.query("update bookshelf.profiles set blocked = true where handle = 'blocked'");
 	await fails(/blocked/, as("blocked", "add_comment", { p_key: A, p_body: "막힌 사람" }));
 	const mine = (await as("reader", "my_profile")).keys[0].id;
 	await as("fourth", "revoke_publish_key", { p_id: mine });
@@ -118,4 +119,16 @@ test("handles, names, blocking, keys and leaving", async () => {
 	await as("reader", "delete_account");
 	assert.equal(await as(null, "get_shelf", { p_handle: "reader" }), null);
 	assert.ok(!(await as(null, "get_comments", { p_key: B })).some((c: any) => c.handle === "reader"));
+});
+
+test("the neighbours on the same database keep their rights", async () => {
+	for (const role of ["anon", "authenticated"]) await db.transaction(async (tx: any) => { await tx.exec(`set local role ${role}`); assert.equal((await tx.query("select public.increment_view('x') as n")).rows[0].n, 1); });
+	const { rows } = await db.query("select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') order by 1");
+	assert.deepEqual(rows.map((r: any) => r.proname), ["bookshelf_get_book", "bookshelf_get_comments", "bookshelf_get_shelf", "bookshelf_list_book_keys", "bookshelf_list_shelves", "bookshelf_publish_books", "increment_view"]);
+	assert.equal((await db.query("select count(*)::int n from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal")).rows[0].n, 0);
+});
+
+test("the site owner's shared sign-in cannot be deleted from here", async () => {
+	await fails(/owner_cannot_leave/, as("yohan", "delete_account"));
+	assert.equal((await db.query("select count(*)::int n from auth.users where id = $1", [id.yohan])).rows[0].n, 1);
 });

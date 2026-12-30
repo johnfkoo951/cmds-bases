@@ -34,7 +34,7 @@ http.createServer(async (req, res) => {
 	for await (const part of req) raw += part;
 	const body = raw ? JSON.parse(raw) : {};
 	try {
-		const fn = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname)?.[1];
+		const fn = /^\/rest\/v1\/rpc\/bookshelf_([a-z_]+)$/.exec(url.pathname)?.[1];
 		if (fn) return send(200, await callAs(db, readToken(req)?.sub, fn, body));
 		switch (url.pathname) {
 			case "/auth/v1/otp": {
@@ -65,7 +65,7 @@ http.createServer(async (req, res) => {
 			case "/auth/v1/user": { const who = readToken(req); return who ? send(200, person({ id: who.sub, email: who.email })) : send(401, {}); }
 			case "/auth/v1/logout": return send(204);
 			case "/dev/outbox": return send(200, outbox);
-			case "/dev/make-admin": await db.query("update app.profiles set is_admin = true where handle = $1", [url.searchParams.get("handle")]); return send(200, {});
+			case "/dev/make-admin": await db.query("update bookshelf.profiles set is_admin = true where handle = $1", [url.searchParams.get("handle")]); return send(200, {});
 			default: return send(404, { message: "not here: " + url.pathname });
 		}
 	} catch (e) {

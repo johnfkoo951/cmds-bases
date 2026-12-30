@@ -6,7 +6,7 @@ const MIGRATIONS = new URL("../../supabase/migrations/", import.meta.url);
 
 export async function openDatabase(dataDir) {
 	const db = new PGlite(dataDir);
-	const { rows } = await db.query("select to_regnamespace('app') is not null as ready");
+	const { rows } = await db.query("select to_regnamespace('bookshelf') is not null as ready");
 	if (rows[0].ready) return db;
 	await db.exec(`
 		create role anon nologin; create role authenticated nologin;
@@ -14,6 +14,10 @@ export async function openDatabase(dataDir) {
 		create table auth.users (id uuid primary key default gen_random_uuid(), email text unique);
 		create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 		grant usage on schema public to anon, authenticated;
+		-- Supabase hands new functions in public to the API roles by default; the migration has to take that back.
+		alter default privileges in schema public grant execute on functions to anon, authenticated;
+		-- A neighbour on the same database, to prove the migration leaves it alone.
+		create function public.increment_view(p_id text) returns int language sql as $$ select 1 $$;
 	`);
 	for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()) await db.exec(readFileSync(new URL(file, MIGRATIONS), "utf8"));
 	return db;
@@ -28,7 +32,7 @@ export function callAs(db, userId, name, args = {}) {
 	return db.transaction(async (tx) => {
 		await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [userId ?? ""]);
 		await tx.exec(`set local role ${userId ? "authenticated" : "anon"}`);
-		const { rows } = await tx.query(`select public.${name}(${list}) as result`, values);
+		const { rows } = await tx.query(`select public.bookshelf_${name}(${list}) as result`, values);
 		return rows[0]?.result ?? null;
 	});
 }

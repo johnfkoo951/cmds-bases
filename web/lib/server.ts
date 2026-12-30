@@ -3,7 +3,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "./site.ts";
 
 /** Call a database function from the server as a visitor. */
 export async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
-	const answer = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+	const answer = await fetch(`${SUPABASE_URL}/rest/v1/rpc/bookshelf_${name}`, {
 		method: "POST",
 		// The build stamp keeps a new deployment from starting with answers cached by the one before.
 		headers: { apikey: SUPABASE_KEY, "content-type": "application/json", "x-build": process.env.BUILD_STAMP ?? "" },
