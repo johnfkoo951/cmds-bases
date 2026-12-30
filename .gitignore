@@ -8,3 +8,5 @@ web/next-env.d.ts
 .vercel
 *.tsbuildinfo
 local/
+.env*
+supabase/.temp/

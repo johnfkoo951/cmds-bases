@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": [
+    "icn1"
+  ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "cmds-bookshelf.vercel.app"
+        }
+      ],
+      "destination": "https://books.cmdspace.work/$1",
+      "permanent": true
+    }
+  ]
+}
