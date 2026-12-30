@@ -41,7 +41,7 @@ npm test
 npm run build
 ```
 
-The website runs against a local stand-in for Supabase that executes the real migration on an in-process Postgres:
+The database part is made to share a Supabase project with other services: its tables sit in their own schema, its functions are all named `bookshelf_*`, and nothing is attached to `auth.users`. The website runs against a local stand-in for Supabase that executes the real migration on an in-process Postgres:
 
 ```bash
 cd web
@@ -61,6 +61,6 @@ For the local stand-in set `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399` and
 
 ## Licence
 
-Code: [MIT](LICENSE). Book covers and spine photos belong to their publishers and are not in this repository.
+Code: [MIT](LICENSE). Book covers and spine photos belong to their publishers. They appear here only in the screenshots; the plugin and the website load them from the bookstore.
 
 By Yohan Koo (CMDSPACE), https://cmdspace.work

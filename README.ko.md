@@ -41,7 +41,7 @@ npm test
 npm run build
 ```
 
-웹사이트는 실제 SQL을 이 컴퓨터 안의 Postgres에서 돌리는 Supabase 대역으로 시험합니다.
+데이터베이스는 다른 서비스와 Supabase 프로젝트 하나를 나눠 쓰도록 만들었습니다. 표는 전용 스키마에 있고, 함수 이름은 모두 `bookshelf_`로 시작하고, `auth.users`에는 아무것도 달지 않습니다. 웹사이트는 실제 SQL을 이 컴퓨터 안의 Postgres에서 돌리는 Supabase 대역으로 시험합니다.
 
 ```bash
 cd web
@@ -61,6 +61,6 @@ node dev/check.cjs
 
 ## 라이선스
 
-코드는 [MIT](LICENSE)입니다. 책 표지와 책등 사진의 권리는 각 출판사에 있고, 이 저장소에는 들어 있지 않습니다.
+코드는 [MIT](LICENSE)입니다. 책 표지와 책등 사진의 권리는 각 출판사에 있습니다. 이 저장소에는 화면 캡처 안에만 보이고, 플러그인과 웹사이트는 서점에서 불러옵니다.
 
 Yohan Koo (CMDSPACE), https://cmdspace.work

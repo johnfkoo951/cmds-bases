@@ -1,7 +1,7 @@
 // Browser checks against the local stack: node dev/supabase-local.mjs 54399, then next start.
 // usage: node dev/check.cjs [shelf|people]      env: CHROMIUM, PLAYWRIGHT_PATH
 const fs = require('fs'), path = require('path'), assert = require('assert/strict');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || path.join(process.env.HOME, 'DEV/cmds-agent-control/node_modules/playwright'));
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const cache = path.join(process.env.HOME, 'Library/Caches/ms-playwright');
 const exe = process.env.CHROMIUM || path.join(cache, fs.readdirSync(cache).filter((n) => /^chromium-\d+$/.test(n)).sort().pop(), 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
 const WEB = process.env.WEB || 'http://localhost:3210', AUTH = process.env.AUTH || 'http://127.0.0.1:54399';
