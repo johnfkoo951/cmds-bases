@@ -25,7 +25,7 @@ Your Obsidian book notes as a shelf of real spines, each drawn to its actual siz
 
 ## Install the plugin
 
-Not in the community catalogue yet. Download `main.js`, `manifest.json` and `styles.css` from a release into `.obsidian/plugins/cmds-bookshelf/`, then turn it on in Settings → Community plugins. Obsidian 1.11.4 or newer.
+Not in the community catalogue yet. Download `main.js`, `manifest.json` and `styles.css` from a release into `.obsidian/plugins/cmds-bookshelf/`, then press the reload button beside **Installed plugins** in Settings → Community plugins and turn it on. Until it is on, a Base with this view says `Unknown view type: cmds-bookshelf`. Obsidian 1.11.4 or newer.
 
 ## What leaves your vault
 
