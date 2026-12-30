@@ -2,7 +2,7 @@
   "schemaVersion": "0.1.0",
   "name": "예스24 책 (AI 없이)",
   "behavior": "create",
-  "noteContentFormat": "![image|240]({{image}})\n\n## 내 생각\n\n## 책소개\n\n{{selectorHtml:#infoset_introduce > div.infoSetCont_wrap > table > tbody > tr > td > div.infoWrap_txt|markdown}}\n\n## 목차\n\n{{selector:#infoset_toc > div.infoSetCont_wrap > div.infoWrap_txt > textarea|markdown}}\n\n## 책 속으로\n\n{{selector:#infoset_inBook > div.infoSetCont_wrap > div.infoWrap_txt > div.infoWrap_txtInner > textarea|markdown}}\n\n## 출판사 리뷰\n\n{{selector:#infoset_pubReivew > div.infoSetCont_wrap > div.infoWrap_txt > textarea|markdown}}\n",
+  "noteContentFormat": "![image|240]({{image}})\n\n## 내 생각\n\n## 책소개\n\n{{selector:#infoset_introduce .infoWrap_txt textarea|first|markdown}}\n\n## 목차\n\n{{selector:#infoset_toc > div.infoSetCont_wrap > div.infoWrap_txt > textarea|markdown}}\n\n## 책 속으로\n\n{{selector:#infoset_inBook > div.infoSetCont_wrap > div.infoWrap_txt > div.infoWrap_txtInner > textarea|markdown}}\n\n## 출판사 리뷰\n\n{{selector:#infoset_pubReivew > div.infoSetCont_wrap > div.infoWrap_txt > textarea|markdown}}\n",
   "properties": [
     {
       "name": "title",
