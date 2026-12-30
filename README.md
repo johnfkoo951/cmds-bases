@@ -1,0 +1,66 @@
+# CMDS Bookshelf
+
+🇬🇧 English | [🇰🇷 한국어](README.ko.md)
+
+Your Obsidian book notes as a shelf of real spines, each drawn to its actual size in millimetres, in the app and on the web.
+
+![Book notes shown as spines on a shelf in Obsidian](docs/obsidian-shelf.jpg)
+
+## What is in here
+
+| Part | Folder | What it does |
+|---|---|---|
+| Clipper templates | `templates/` | Obsidian Web Clipper templates that read a Yes24 book page into properties: size, pages, binding, cover and spine photo. A Kyobo template is included for reference |
+| Obsidian plugin | `src/` | A **Bookshelf** view for Bases, and a command that publishes the shelf |
+| Website | `web/` | The published shelf: filter by topic, keyword, recommender, rating and more, pull a book out, leave a comment |
+| Shared code | `core/` | Reading notes, sizes, colours, filters and the spine styles both sides use |
+| Database | `supabase/` | One SQL migration: shelves, comments, reports, publishing keys |
+
+## The shelf
+
+- A spine photo is used when the note has one (`spine_url`). Without it the title is lettered on a colour taken from the cover.
+- Width, height and thickness come from `bookWidth`, `bookHeight` and `bookThickness` in millimetres. Missing thickness is estimated from the page count and marked as a guess.
+- Click a book to pull it out: it turns from spine to cover, with its sizes drawn beside it. Drag to turn it.
+- Sorting, grouping and filtering are the Base's own. Without a sort, books stand by topic, then author, then height.
+
+## Install the plugin
+
+Not in the community catalogue yet. Download `main.js`, `manifest.json` and `styles.css` from a release into `.obsidian/plugins/cmds-bookshelf/`, then turn it on in Settings → Community plugins. Obsidian 1.11.4 or newer.
+
+## What leaves your vault
+
+Nothing, until you run **Publish this shelf**. Then: title, authors, publisher, size, pages, category, keywords, tags, reading status, rating, the `myComment` property, picture addresses, and the summary lines if you leave that on. The note body, the publisher's description, the table of contents and excerpts are never sent. Notes with `private: true` are skipped. Names of people who recommended books are left out unless you turn them on. The publishing key is kept in Obsidian's secret storage.
+
+The shelf view loads covers and spines from the bookstore addresses in your notes.
+
+## Develop
+
+```bash
+npm install
+npm test
+npm run build
+```
+
+The website runs against a local stand-in for Supabase that executes the real migration on an in-process Postgres:
+
+```bash
+cd web
+npm install
+node dev/supabase-local.mjs 54399
+```
+
+```bash
+cd web
+cp .env.example .env.local
+npm run build
+npm start
+node dev/check.cjs
+```
+
+For the local stand-in set `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399` and `NEXT_PUBLIC_LOGIN=google,email` in `.env.local`.
+
+## Licence
+
+Code: [MIT](LICENSE). Book covers and spine photos belong to their publishers and are not in this repository.
+
+By Yohan Koo (CMDSPACE), https://cmdspace.work

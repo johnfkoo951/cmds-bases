@@ -6,6 +6,7 @@
 .cbs-modal { width: min(820px, 94vw); }
 .cbs-modal .modal-content { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: center; }
 .cbs-modal .cbs-stage { min-height: 420px; }
+.cbs-modal { --dim: var(--text-muted); }
 .cbs-info h2 { margin: 0 0 4px; line-height: 1.3; word-break: keep-all; }
 .cbs-info p { margin: 0 0 8px; }
 .cbs-sub { color: var(--text-muted); word-break: keep-all; }

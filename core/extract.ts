@@ -31,7 +31,8 @@ const NAMES = {
 } as const;
 
 const STORE_ROOTS = new Set(["국내도서", "외국도서", "eBook", "ebook", "세종도서", "중고샵"]);
-const GENERIC_TAGS = /^(📚\s*)?(book|books|none|bookinfo|book book bookinfo)$/i;
+/** "📚Book", "None", and old tags that hold a whole bookstore category. */
+const GENERIC_TAGS = /^(📚.*|books?|none|bookinfo)$/iu;
 
 /** "[[path/Note|Shown]]" → "Shown", "[[60. People/Note]]" → "Note", "[[인문/교양]]" → "인문/교양". */
 export function plain(text: string): string {
@@ -205,4 +206,19 @@ export function mergeBooks(books: Book[]): Book[] {
 		byKey.set(book.key, merged);
 	}
 	return [...byKey.values()];
+}
+
+/** "톰 라이트" and "톰라이트" are one keyword: the spelling used most on this shelf wins. */
+export function unifyWords(books: Book[]): Book[] {
+	const fold = (word: string) => word.normalize("NFC").toLowerCase().replace(/\s+/g, "");
+	const uses = new Map<string, Map<string, number>>();
+	for (const book of books) for (const word of new Set([...book.keywords, ...book.tags])) {
+		const spellings = uses.get(fold(word)) ?? new Map<string, number>();
+		spellings.set(word, (spellings.get(word) ?? 0) + 1);
+		uses.set(fold(word), spellings);
+	}
+	// On a tie the spelling with spaces is easier to read.
+	const best = new Map([...uses].map(([key, spellings]) => [key, [...spellings].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]![0]]));
+	const same = (words: string[]) => [...new Set(words.map((w) => best.get(fold(w)) ?? w))];
+	return books.map((book) => ({ ...book, keywords: same(book.keywords), tags: same(book.tags) }));
 }

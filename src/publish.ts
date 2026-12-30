@@ -2,7 +2,7 @@ import { Modal, Notice, Setting, requestUrl } from "obsidian";
 import type { TFile } from "obsidian";
 import type CmdsBookshelf from "./main.ts";
 import type { Book, ShelfFile } from "../core/types.ts";
-import { mergeBooks, readSummary } from "../core/extract.ts";
+import { mergeBooks, readSummary, unifyWords } from "../core/extract.ts";
 import { needsTrim } from "../core/geometry.ts";
 import { t } from "./i18n.ts";
 
@@ -24,7 +24,7 @@ export async function collect(plugin: CmdsBookshelf, files: TFile[]): Promise<{ 
 		if (!settings.publishRecommenders) book.recommendedBy = [];
 		books.push(book);
 	}
-	const shelf = mergeBooks(books);
+	const shelf = unifyWords(mergeBooks(books));
 	await Promise.all(shelf.map(async (book) => {
 		if (book.spine && needsTrim(book.spine)) { await pictures.learnBox(book.spine); book.spineBox = pictures.box(book.spine); }
 		if (book.cover) { await pictures.learnColor(book.cover); book.color = pictures.color(book.cover); }

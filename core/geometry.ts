@@ -57,6 +57,6 @@ export function spineTitle(title: string): string {
 export function letterSize(title: string, size: SpineSize): number {
 	let length = 0;
 	for (const ch of title) length += /[\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u4e00-\u9fff\uac00-\ud7a3]/.test(ch) ? 1 : 0.56;
-	const fits = (size.height * 0.56) / Math.max(length, 1);
+	const fits = (size.height * 0.5) / Math.max(length, 1);
 	return Math.round(Math.max(4, Math.min(15, size.thickness * 0.52, fits)) * 10) / 10;
 }

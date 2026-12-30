@@ -68,7 +68,9 @@ export default class CmdsBookshelf extends Plugin {
 	async save(): Promise<void> { await this.saveData({ settings: this.settings, pictures: this.facts }); }
 
 	private withShelf(checking: boolean, act: (files: TFile[]) => void): boolean {
-		const shelf = [...this.shelves].pop();
+		// The shelf being looked at, or else one that is on screen.
+		const open = [...this.shelves];
+		const shelf = open.find((s) => s.isActive()) ?? open.find((s) => s.isOnScreen());
 		if (!shelf) return false;
 		if (!checking) act(shelf.files());
 		return true;

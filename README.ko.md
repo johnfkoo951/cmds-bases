@@ -1,0 +1,66 @@
+# CMDS Bookshelf
+
+[🇬🇧 English](README.md) | 🇰🇷 한국어
+
+옵시디언의 책 노트를 실제 책등과 실제 크기(mm)로 꽂은 책장입니다. 옵시디언 안에서도, 웹에서도 봅니다.
+
+![옵시디언에서 책 노트를 책등으로 꽂아 본 화면](docs/obsidian-shelf.jpg)
+
+## 들어 있는 것
+
+| 부분 | 폴더 | 하는 일 |
+|---|---|---|
+| 클리퍼 템플릿 | `templates/` | 예스24 책 페이지를 속성으로 읽는 Obsidian Web Clipper 템플릿. 크기, 쪽수, 제본, 표지, 책등 사진까지 가져옵니다. 교보문고 템플릿은 참고용으로 함께 둡니다 |
+| 옵시디언 플러그인 | `src/` | Base에 **책장** 보기를 더하고, 책장을 웹에 올립니다 |
+| 웹사이트 | `web/` | 올린 책장. 주제, 키워드, 추천인, 별점 등으로 거르고, 책을 꺼내 보고, 의견을 남깁니다 |
+| 함께 쓰는 코드 | `core/` | 노트 읽기, 크기, 색, 거르기, 책등 모양 |
+| 데이터베이스 | `supabase/` | 책장, 의견, 신고, 올리기 열쇠를 담은 SQL 한 벌 |
+
+## 책장
+
+- 노트에 책등 사진(`spine_url`)이 있으면 그 사진을 씁니다. 없으면 표지에서 고른 색에 제목을 얹습니다.
+- 가로, 세로, 두께는 `bookWidth`, `bookHeight`, `bookThickness`(mm)에서 읽습니다. 두께가 없으면 쪽수로 짐작하고, 짐작했다고 표시합니다.
+- 책을 누르면 책등에서 표지로 돌며 나옵니다. 옆에 치수가 그려지고, 끌면 돌아갑니다.
+- 정렬, 그룹, 필터는 Base의 것을 그대로 씁니다. 정렬을 정하지 않으면 주제, 저자, 키 순서로 꽂습니다.
+
+## 플러그인 설치
+
+아직 커뮤니티 목록에는 없습니다. 릴리스에서 `main.js`, `manifest.json`, `styles.css`를 받아 `.obsidian/plugins/cmds-bookshelf/`에 넣고, 설정 → 커뮤니티 플러그인에서 켭니다. 옵시디언 1.11.4 이상이 필요합니다.
+
+## 볼트 밖으로 나가는 것
+
+**이 책장을 웹에 올리기**를 실행하기 전에는 아무것도 나가지 않습니다. 올리면 제목, 저자, 출판사, 크기, 쪽수, 분류, 키워드, 태그, 읽은 상태, 별점, `myComment` 속성, 그림 주소가 나가고, 켜 두었다면 요약도 나갑니다. 노트 본문, 출판사 책소개, 목차, 책 속 문장은 보내지 않습니다. `private: true`인 노트는 건너뜁니다. 추천한 사람의 이름은 직접 켜야 나갑니다. 올리기 열쇠는 옵시디언의 비밀 저장소에 둡니다.
+
+책장 보기는 노트에 적힌 서점 주소에서 표지와 책등 그림을 불러옵니다.
+
+## 개발
+
+```bash
+npm install
+npm test
+npm run build
+```
+
+웹사이트는 실제 SQL을 이 컴퓨터 안의 Postgres에서 돌리는 Supabase 대역으로 시험합니다.
+
+```bash
+cd web
+npm install
+node dev/supabase-local.mjs 54399
+```
+
+```bash
+cd web
+cp .env.example .env.local
+npm run build
+npm start
+node dev/check.cjs
+```
+
+대역을 쓸 때는 `.env.local`에 `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399`와 `NEXT_PUBLIC_LOGIN=google,email`을 적습니다.
+
+## 라이선스
+
+코드는 [MIT](LICENSE)입니다. 책 표지와 책등 사진의 권리는 각 출판사에 있고, 이 저장소에는 들어 있지 않습니다.
+
+Yohan Koo (CMDSPACE), https://cmdspace.work

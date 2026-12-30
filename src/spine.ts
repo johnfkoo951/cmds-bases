@@ -46,11 +46,12 @@ export function drawBook(parent: HTMLElement, book: Book): HTMLElement {
 	} else plainCover();
 	drawSpine(el.createDiv({ cls: "cbs-face cbs-left" }), book, true);
 	for (const side of ["back", "right", "top", "bottom"]) el.createDiv({ cls: `cbs-face cbs-${side}` });
+	for (const [side, mm] of [["w", book.width], ["h", book.height], ["t", book.thickness]] as const) if (mm) el.createDiv({ cls: `cbs-dim cbs-dim-${side}`, text: String(mm) });
 	return el;
 }
 
 /** Drag to turn the book. Returns nothing: listeners live and die with the element. */
-export function letTurn(el: HTMLElement, turn = 28, tilt = 0): void {
+export function letTurn(el: HTMLElement, turn = 34, tilt = 0): void {
 	const set = () => el.setCssProps({ "--turn": `${turn}deg`, "--tilt": `${tilt}deg` });
 	let from: { x: number; y: number; turn: number; tilt: number } | null = null;
 	el.addEventListener("pointerdown", (e) => {

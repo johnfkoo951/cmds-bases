@@ -45,11 +45,11 @@ export class Pictures {
 		return job;
 	}
 
-	/** Four at a time, so a big shelf does not flood the bookstore. */
+	/** Eight at a time, so a big shelf does not flood the bookstore. */
 	private slot(): Promise<void> {
 		return new Promise((resolve) => {
 			const start = () => { this.running++; resolve(); };
-			if (this.running < 4) start(); else this.queue.push(start);
+			if (this.running < 8) start(); else this.queue.push(start);
 		});
 	}
 }

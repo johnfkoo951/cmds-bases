@@ -20,7 +20,7 @@ before(async () => {
 	}
 	await db.query("update app.profiles set is_admin = true where handle = 'yohan'");
 	key = await as("yohan", "create_publish_key", { p_name: "맥북" });
-	await as(null, "publish_books", { p_token: key, p_books: [book(A, { rating: 5, recommendedBy: ["이남정"] }), book(B)] });
+	await as(null, "publish_books", { p_token: key, p_books: [book(A, { rating: 5, recommendedBy: ["홍길동"] }), book(B)] });
 });
 
 test("tables cannot be reached, even by a signed-in person", async () => {

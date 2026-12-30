@@ -42,6 +42,9 @@ export class ShelfView extends BasesView {
 	/** The notes behind this view, in shelf order. */
 	files(): TFile[] { return this.data.data.map((entry) => entry.file); }
 
+	isActive(): boolean { return this.root.closest(".workspace-leaf.mod-active") !== null && this.isOnScreen(); }
+	isOnScreen(): boolean { return this.root.isShown(); }
+
 	onDataUpdated(): void {
 		const scroller = this.root.parentElement;
 		const top = scroller?.scrollTop ?? 0;
@@ -159,7 +162,7 @@ class BookModal extends Modal {
 		stage.setCssProps({ "--s": String(Math.min(1.7, 380 / size.height, 260 / size.width)) });
 		const el = drawBook(stage, book);
 		el.setCssProps({ "--turn": "90deg" });
-		window.setTimeout(() => el.setCssProps({ "--turn": "28deg" }), 60);
+		window.setTimeout(() => el.setCssProps({ "--turn": "34deg" }), 60);
 		letTurn(el);
 
 		const info = this.contentEl.createDiv({ cls: "cbs-info" });
