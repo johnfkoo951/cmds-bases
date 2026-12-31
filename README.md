@@ -31,7 +31,11 @@ Not in the community catalogue yet. Download `main.js`, `manifest.json` and `sty
 
 Nothing, until you run **Publish this shelf**. Then: title, authors, publisher, size, pages, category, keywords, tags, reading status, rating, the `myComment` property, picture addresses, and the summary lines if you leave that on. The note body, the publisher's description, the table of contents and excerpts are never sent. Notes with `private: true` are skipped. Names of people who recommended books are left out unless you turn them on. The publishing key is kept in Obsidian's secret storage.
 
-The shelf view loads covers and spines from the bookstore addresses in your notes.
+## Network use and accounts
+
+- **Pictures.** The shelf view loads covers and spines from the addresses in your notes (`cover_url`, `spine_url`), usually a bookstore such as `image.yes24.com`. The first time it sees a picture it also reads its colour and proportions, and keeps the result in the plugin's own data file.
+- **Publishing, optional.** Only the command **Publish this shelf** sends anything, and only to the website in the settings, `https://books.cmdspace.work` unless you change it. Publishing needs a free account there (Google sign-in) and a key you make on its My page. The shelf view itself needs no account. What the website keeps, and for how long, is in its [privacy notice](https://books.cmdspace.work/privacy).
+- No telemetry, no ads, no payment. The plugin reads only notes in your vault.
 
 ## Develop
 
