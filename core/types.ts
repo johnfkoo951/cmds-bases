@@ -13,6 +13,8 @@ export interface Book {
 	spine?: string;
 	/** Where the spine sits in its picture, as fractions [x, y, width, height]. Only for pictures with margins. */
 	spineBox?: [number, number, number, number];
+	/** Width over height of the spine picture. Read from the picture wherever the book is drawn, never published. */
+	pictureRatio?: number;
 	source?: string;
 	/** Millimetres. Missing means unknown, never zero. */
 	width?: number;

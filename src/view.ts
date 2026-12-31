@@ -3,7 +3,7 @@ import type { App, BasesAllOptions, BasesEntry, BasesPropertyId, QueryController
 import type CmdsBookshelf from "./main.ts";
 import type { Book } from "../core/types.ts";
 import { STATUS_LABEL } from "../core/types.ts";
-import { sizeText, spineSize } from "../core/geometry.ts";
+import { sizeText, spineSize, thicknessByPhoto } from "../core/geometry.ts";
 import { shelfOrder } from "../core/shelf.ts";
 import { drawBook, drawSpine, letTurn, measure } from "./spine.ts";
 import { t } from "./i18n.ts";
@@ -171,7 +171,7 @@ class BookModal extends Modal {
 		info.createEl("p", { cls: "cbs-line", text: [book.authors.join(", "), book.publisher, book.published].filter(Boolean).join(" | ") });
 		const facts = info.createEl("dl");
 		const row = (name: string) => { facts.createEl("dt", { text: name }); return facts.createEl("dd"); };
-		if (sizeText(book)) row(t.size).setText(sizeText(book) + (size.estimated ? ` (${t.estimated})` : ""));
+		if (sizeText(book)) row(t.size).setText(sizeText(book) + (size.estimated ? ` (${t.estimated})` : "") + (thicknessByPhoto(book) ? ` (${t.byPhoto(thicknessByPhoto(book)!)})` : ""));
 		const skip = new Set(["file.name", "note.title", "note.author", "note.subtitle", "note.cover_url", "note.spine_url", "note.bookWidth", "note.bookHeight", "note.bookThickness", "note.bookWeight"]);
 		for (const id of this.order) {
 			if (skip.has(id)) continue;

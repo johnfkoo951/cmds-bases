@@ -4,7 +4,8 @@ import { cache } from "react";
 import { ShelfApp } from "../../components/ShelfApp.tsx";
 import { rpc } from "../../lib/server.ts";
 import type { Shelf } from "../../lib/types.ts";
-import { nameOf, whole } from "../../lib/types.ts";
+import { nameOf } from "../../lib/types.ts";
+import { withShapes } from "../../lib/spines.ts";
 import { OWNER } from "../../lib/site.ts";
 
 export const revalidate = 300;
@@ -25,5 +26,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
 	const shelf = await load((await params).handle);
 	if (!shelf) notFound();
-	return <ShelfApp owner={shelf.owner} books={shelf.books.map(whole)} />;
+	return <ShelfApp owner={shelf.owner} books={await withShapes(shelf.books)} />;
 }

@@ -2,12 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Book } from "../../core/types.ts";
-import { sizedImage, spineSize } from "../../core/geometry.ts";
+import { sizedImage, spineSize, thicknessByPhoto } from "../../core/geometry.ts";
 import { measures } from "../lib/measures.ts";
-import { SpineFace } from "./Spine.tsx";
+import { SpineFace, useShape } from "./Spine.tsx";
 
 /** One book in true proportion. It arrives spine first, turns to its cover, and can be dragged or turned with the arrow keys. */
-export function Book3D({ book, maxHeight = 400, maxWidth = 280 }: { book: Book; maxHeight?: number; maxWidth?: number }) {
+export function Book3D({ book: given, maxHeight = 400, maxWidth = 280 }: { book: Book; maxHeight?: number; maxWidth?: number }) {
+	const [book, onShape] = useShape(given);
 	const [pose, setPose] = useState({ turn: 90, tilt: 0 });
 	const [held, setHeld] = useState(false);
 	const [noCover, setNoCover] = useState(!book.cover);
@@ -43,11 +44,11 @@ export function Book3D({ book, maxHeight = 400, maxWidth = 280 }: { book: Book; 
 						// eslint-disable-next-line @next/next/no-img-element
 						: <img src={sizedImage(book.cover, "XL")} alt="" referrerPolicy="no-referrer" draggable={false} onError={() => setNoCover(true)} />}
 				</div>
-				<div className="cbs-face cbs-left"><SpineFace book={book} big /></div>
+				<div className="cbs-face cbs-left"><SpineFace book={book} big onShape={onShape} /></div>
 				<div className="cbs-face cbs-back" /><div className="cbs-face cbs-right" /><div className="cbs-face cbs-top" /><div className="cbs-face cbs-bottom" />
 				{book.width && <div className="cbs-dim cbs-dim-w">{book.width}</div>}
 				{book.height && <div className="cbs-dim cbs-dim-h">{book.height}</div>}
-				{book.thickness && <div className="cbs-dim cbs-dim-t">{book.thickness}</div>}
+				{book.thickness && <div className="cbs-dim cbs-dim-t">{thicknessByPhoto(book) ?? book.thickness}</div>}
 			</div>
 		</div>
 	);

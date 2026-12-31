@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bookFromNote, list, mergeBooks, plain, readRating, readTopics, unifyWords } from "../core/extract.ts";
-import { letterSize, sizedImage, spineSize, spineTitle, thicknessFromPages } from "../core/geometry.ts";
+import { letterSize, pictureShape, sizedImage, spineSize, spineTitle, thicknessByPhoto, thicknessFromPages } from "../core/geometry.ts";
 import { EMPTY_QUERY, arrange, facetCounts, matches, queryFromParams, queryToParams } from "../core/shelf.ts";
 import { colorFamily, dominantColor, inkFor } from "../core/color.ts";
 import type { Book } from "../core/types.ts";
@@ -58,6 +58,26 @@ test("size: measured values win, guesses are marked", () => {
 	assert.equal(sizedImage(note.cover_url, "L"), "https://image.yes24.com/goods/124347941/L");
 	assert.equal(sizedImage(note.spine_url, "L"), "https://image.yes24.com/goods/124347941/SIDE/L");
 	assert.equal(sizedImage("https://example.com/a.jpg", "L"), "https://example.com/a.jpg");
+});
+
+test("size: a spine photo keeps its own proportions, whatever thickness the store lists", () => {
+	const listed = { ...bookFromNote(note, "", "")!, height: 224, thickness: 30, pictureRatio: 84 / 1200 };
+	assert.equal(spineSize(listed).thickness, 15.7);
+	assert.equal(thicknessByPhoto(listed), 16);
+	assert.equal(thicknessByPhoto({ ...listed, thickness: 16 }), undefined);
+	assert.equal(spineSize({ ...listed, spineBox: [0.4, 0, 0.1, 1], pictureRatio: 0.65 }).thickness, 14.6);
+	assert.equal(spineSize({ ...listed, pictureRatio: 0.68 }).thickness, 30, "a cover in the spine field is not a spine");
+	assert.equal(spineSize({ ...listed, spine: undefined }).thickness, 30);
+	assert.equal(spineSize({ ...listed, thickness: undefined }).estimated, false);
+});
+
+test("picture size from the head of the file", () => {
+	const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2, 0xff, 0xc0, 0, 17, 8, 4, 0xb0, 0, 84, 3, 0, 0, 0, 0]);
+	assert.deepEqual(pictureShape(jpeg), { width: 84, height: 1200 });
+	const png = new Uint8Array(32); png.set([0x89, 0x50, 0x4e, 0x47]); png.set([0, 0, 0, 84, 0, 0, 4, 0xb0], 16);
+	assert.deepEqual(pictureShape(png), { width: 84, height: 1200 });
+	assert.equal(pictureShape(Uint8Array.from([0x3c, 0x68, 0x74, 0x6d, 0x6c])), null);
+	assert.equal(pictureShape(jpeg.slice(0, 10)), null);
 });
 
 const make = (title: string, more: Partial<Book>): Book => ({ key: title, title, authors: [], topics: [], keywords: [], tags: [], recommendedBy: [], ...more });

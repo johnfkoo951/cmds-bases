@@ -1,6 +1,6 @@
 import type { Book } from "../core/types.ts";
 import { clothColor, inkFor } from "../core/color.ts";
-import { letterSize, needsTrim, sizedImage, spineSize, spineTitle } from "../core/geometry.ts";
+import { letterSize, needsTrim, sizedImage, spineSize, spineTitle, thicknessByPhoto } from "../core/geometry.ts";
 
 export function measure(el: HTMLElement, book: Book): void {
 	const size = spineSize(book);
@@ -46,7 +46,7 @@ export function drawBook(parent: HTMLElement, book: Book): HTMLElement {
 	} else plainCover();
 	drawSpine(el.createDiv({ cls: "cbs-face cbs-left" }), book, true);
 	for (const side of ["back", "right", "top", "bottom"]) el.createDiv({ cls: `cbs-face cbs-${side}` });
-	for (const [side, mm] of [["w", book.width], ["h", book.height], ["t", book.thickness]] as const) if (mm) el.createDiv({ cls: `cbs-dim cbs-dim-${side}`, text: String(mm) });
+	for (const [side, mm] of [["w", book.width], ["h", book.height], ["t", book.thickness && (thicknessByPhoto(book) ?? book.thickness)]] as const) if (mm) el.createDiv({ cls: `cbs-dim cbs-dim-${side}`, text: String(mm) });
 	return el;
 }
 

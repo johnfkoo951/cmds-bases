@@ -23,12 +23,12 @@ export default class CmdsBookshelf extends Plugin {
 	settings: Settings = { ...DEFAULTS };
 	pictures!: Pictures;
 	shelves = new Set<ShelfView>();
-	private facts: PictureFacts = { colors: {}, boxes: {} };
+	private facts: PictureFacts = { colors: {}, boxes: {}, ratios: {} };
 
 	async onload(): Promise<void> {
 		const saved = (await this.loadData()) as { settings?: Partial<Settings>; pictures?: Partial<PictureFacts> } | null;
 		this.settings = { ...DEFAULTS, ...saved?.settings };
-		this.facts = { colors: { ...saved?.pictures?.colors }, boxes: { ...saved?.pictures?.boxes } };
+		this.facts = { colors: { ...saved?.pictures?.colors }, boxes: { ...saved?.pictures?.boxes }, ratios: { ...saved?.pictures?.ratios } };
 		const refresh = debounce(() => { for (const shelf of this.shelves) shelf.onDataUpdated(); void this.save(); }, 600, true);
 		this.pictures = new Pictures(this.facts, refresh);
 
@@ -53,6 +53,10 @@ export default class CmdsBookshelf extends Plugin {
 		if (book.spine && needsTrim(book.spine)) {
 			const box = this.pictures.box(book.spine);
 			if (box) book.spineBox = box; else void this.pictures.learnBox(book.spine);
+		}
+		if (book.spine) {
+			const ratio = this.pictures.ratio(book.spine);
+			if (ratio) book.pictureRatio = ratio; else void this.pictures.learnRatio(book.spine);
 		}
 		if (book.cover) {
 			const color = this.pictures.color(book.cover);

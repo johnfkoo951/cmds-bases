@@ -28,10 +28,14 @@ const parts = {
 	async shelf(browser) {
 		const page = await open(browser); await page.goto(WEB); await page.waitForSelector('.cbs-spine img');
 		const total = await page.locator('.cbs-slot[data-key]').count(); assert.ok(total > 200);
-		const ratio = await page.locator('[data-key="9791189782900"] .cbs-spine').evaluate((el) => el.offsetHeight / el.offsetWidth);
-		assert.ok(Math.abs(ratio - 188 / 21) < 0.4, 'ratio ' + ratio); ok('a spine keeps its real proportion');
+		assert.equal(await page.locator('[data-key="9791189782900"] .cbs-spine').evaluate((el) => el.offsetHeight), 188); ok('a spine stands at its real height, one pixel to the millimetre');
 
 		const cdp = await page.context().newCDPSession(page);
+		// Photos keep their own proportions: scroll the whole wall so every one loads, then compare drawn with natural.
+		await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+		await page.waitForFunction(() => [...document.querySelectorAll('.cbs-spine img')].filter((i) => i.complete && i.naturalWidth).length > 150);
+		const off = await page.evaluate(() => [...document.querySelectorAll('.cbs-spine img')].filter((i) => i.naturalWidth).map((i) => ({ k: i.closest('[data-key]').dataset.key, x: (i.getBoundingClientRect().width / i.getBoundingClientRect().height) / (i.naturalWidth / i.naturalHeight), n: i.naturalWidth })).filter((r) => Math.abs(r.x - 1) > 0.02 + 1 / r.n));
+		assert.deepEqual(off, []); ok('no spine photo is stretched');
 		await page.keyboard.press('/'); assert.equal(await page.evaluate(() => document.activeElement.type), 'search');
 		for (const text of ['ㅇ', '여', '역', '역ㅅ', '역서', '역설']) await cdp.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length });
 		await page.waitForTimeout(150); assert.match(await count(page), new RegExp(`${total}권 가운데 [1-9]\\d?권`)); ok('search answers while Hangul is still being composed');

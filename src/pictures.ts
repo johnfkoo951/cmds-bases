@@ -1,13 +1,13 @@
 import { requestUrl } from "obsidian";
 import { dominantColor } from "../core/color.ts";
-import { sizedImage } from "../core/geometry.ts";
+import { pictureShape, sizedImage } from "../core/geometry.ts";
 
 export type Box = [number, number, number, number];
-export interface PictureFacts { colors: Record<string, string>; boxes: Record<string, Box> }
+export interface PictureFacts { colors: Record<string, string>; boxes: Record<string, Box>; ratios: Record<string, number> }
 
 /**
- * Facts that need the pixels of a picture: a cover's colour, and where the spine sits in a
- * picture with margins. Each picture is read once and the answer is remembered.
+ * Facts that need the picture itself: a cover's colour, the proportions of a spine photo, and where
+ * the spine sits in a picture with margins. Each picture is read once and the answer is remembered.
  */
 export class Pictures {
 	private waiting = new Map<string, Promise<void>>();
@@ -18,6 +18,16 @@ export class Pictures {
 
 	color(url?: string): string | undefined { return url ? this.facts.colors[url] : undefined; }
 	box(url?: string): Box | undefined { return url ? this.facts.boxes[url] : undefined; }
+
+	ratio(url?: string): number | undefined { return url ? this.facts.ratios[url] : undefined; }
+
+	async learnRatio(url: string): Promise<void> {
+		if (this.facts.ratios[url]) return;
+		await this.once("r:" + url, async () => {
+			const shape = pictureShape(new Uint8Array((await requestUrl({ url: sizedImage(url, "M")! })).arrayBuffer));
+			if (shape) this.facts.ratios[url] = Math.round((shape.width / shape.height) * 1e4) / 1e4;
+		});
+	}
 
 	async learnColor(url: string): Promise<void> {
 		if (this.facts.colors[url]) return;

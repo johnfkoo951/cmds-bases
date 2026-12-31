@@ -174,7 +174,7 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 			</div>
 			{books.length > 0 && found === 0 && <p className="none">맞는 책이 없습니다. 거르기를 하나 빼 보세요.</p>}
 			{books.length === 0 && <p className="none">아직 올린 책이 없습니다.</p>}
-			<p className="foot-note">책등은 실제 크기의 비율로 그렸습니다. 책등 사진이 없는 책은 표지 색으로 만들었습니다. <button type="button" className="plain" onClick={() => setHelp(true)}>단축키 <kbd>?</kbd></button> <a href={`/@${owner.handle}/shelf.json`}>책장 파일 받기</a></p>
+			<p className="foot-note">책은 실제 크기의 비율로 그렸고, 두께는 책등 사진의 비율을 따릅니다. 책등 사진이 없는 책은 표지 색으로 만들었습니다. <button type="button" className="plain" onClick={() => setHelp(true)}>단축키 <kbd>?</kbd></button> <a href={`/@${owner.handle}/shelf.json`}>책장 파일 받기</a></p>
 			{help && <Help close={() => setHelp(false)} />}
 			{opened && <BookDialog key={opened.key} book={opened} owner={owner} close={close} pick={(facet, value) => { setOpen(null); change({ filters: { [facet]: [value] }, text: "" }); }} />}
 			<noscript><p>자바스크립트를 켜면 책을 거르고 꺼내 볼 수 있습니다. 책을 누르면 그 책의 페이지로 갑니다.</p></noscript>

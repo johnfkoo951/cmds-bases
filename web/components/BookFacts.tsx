@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { Book } from "../../core/types.ts";
 import { STATUS_LABEL } from "../../core/types.ts";
-import { sizeText, spineSize } from "../../core/geometry.ts";
+import { sizeText, spineSize, thicknessByPhoto } from "../../core/geometry.ts";
 import { addToObsidianUrl } from "../../core/note.ts";
 import type { Facet } from "../../core/shelf.ts";
 import type { BookPage, Owner } from "../lib/types.ts";
@@ -25,7 +25,7 @@ export function BookFacts({ book, owner, page, pick, main = false }: { book: Boo
 			<p className="by">{book.authors.join(", ")}{book.publisher && <span>{book.publisher}</span>}{book.published && <span>{book.published}</span>}</p>
 			{book.note && <blockquote>{book.note}<footer>{owner && nameOf(owner)}</footer></blockquote>}
 			<dl>
-				{sizeText(book) && <><dt>크기</dt><dd>{sizeText(book)}{spineSize(book).estimated && " (일부는 짐작)"}</dd></>}
+				{sizeText(book) && <><dt>크기</dt><dd>{sizeText(book)}{spineSize(book).estimated && " (일부는 짐작)"}{thicknessByPhoto(book) && <small className="by-photo">두께는 서점 표기입니다. 책등 사진으로 재면 약 {thicknessByPhoto(book)} mm입니다.</small>}</dd></>}
 				{book.pages && <><dt>쪽수</dt><dd>{book.pages.toLocaleString("ko-KR")}쪽{book.binding && `, ${book.binding}`}</dd></>}
 				{book.status && <><dt>상태</dt><dd>{STATUS_LABEL[book.status]}</dd></>}
 				{book.rating && <><dt>별점</dt><dd aria-label={`5점 만점에 ${book.rating}점`}>{starText(book.rating)}</dd></>}

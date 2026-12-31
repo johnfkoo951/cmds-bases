@@ -19,7 +19,7 @@ Your Obsidian book notes as a shelf of real spines, each drawn to its actual siz
 ## The shelf
 
 - A spine photo is used when the note has one (`spine_url`). Without it the title is lettered on a colour taken from the cover.
-- Width, height and thickness come from `bookWidth`, `bookHeight` and `bookThickness` in millimetres. Missing thickness is estimated from the page count and marked as a guess.
+- Width, height and thickness come from `bookWidth`, `bookHeight` and `bookThickness` in millimetres. When there is a spine photo, the spine is drawn in the photo's own proportions, because bookstores often round the thickness they list. With neither, thickness is estimated from the page count and marked as a guess.
 - Click a book to pull it out: it turns from spine to cover, with its sizes drawn beside it. Drag to turn it.
 - Sorting, grouping and filtering are the Base's own. Without a sort, books stand by topic, then author, then height.
 

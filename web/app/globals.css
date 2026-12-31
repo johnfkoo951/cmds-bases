@@ -69,6 +69,7 @@ input, textarea, select { border: 1px solid var(--line); border-radius: 8px; bac
 .values button[aria-pressed="true"] span { color: inherit; }
 .state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; margin-top: 14px; font-size: 14px; color: var(--muted); }
 .picked { display: inline-flex; gap: 6px; padding: 2px 9px; border-color: var(--accent); color: var(--accent); font-size: 14px; }
+.facts .by-photo { display: block; color: var(--faint); font-size: 13px; }
 .none { padding: 60px 0; text-align: center; color: var(--muted); }
 .foot-note { margin-top: 34px; font-size: 14px; color: var(--faint); }
 

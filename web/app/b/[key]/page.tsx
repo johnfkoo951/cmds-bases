@@ -7,6 +7,7 @@ import { Comments } from "../../../components/Comments.tsx";
 import { rpc } from "../../../lib/server.ts";
 import type { BookPage } from "../../../lib/types.ts";
 import { whole } from "../../../lib/types.ts";
+import { withShapes } from "../../../lib/spines.ts";
 
 export const revalidate = 300;
 export const generateStaticParams = () => [];
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
 	const page = await load((await params).key);
 	if (!page) notFound();
-	const book = whole(page.book);
+	const book = (await withShapes([page.book]))[0]!;
 	const data = { "@context": "https://schema.org", "@type": "Book", name: book.title, author: book.authors.map((name) => ({ "@type": "Person", name })), isbn: book.isbn, numberOfPages: book.pages, datePublished: book.published, publisher: book.publisher && { "@type": "Organization", name: book.publisher } };
 	return (
 		<main className="book-page">
