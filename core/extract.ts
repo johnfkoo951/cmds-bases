@@ -56,9 +56,14 @@ function first(props: Props, names: readonly string[]): unknown {
 	return undefined;
 }
 
+/** Text of a property. Notes hold strings and numbers; anything else (a nested object) has no text of its own. */
+function str(value: unknown): string {
+	return typeof value === "string" ? value : typeof value === "number" || typeof value === "boolean" ? String(value) : "";
+}
+
 export function list(value: unknown): string[] {
 	if (value === undefined || value === null) return [];
-	const parts = Array.isArray(value) ? value.flatMap((v) => split(String(v ?? ""))) : split(String(value));
+	const parts = Array.isArray(value) ? value.flatMap((v) => split(str(v))) : split(str(value));
 	return [...new Set(parts.map(plain).filter(Boolean))];
 }
 
@@ -70,12 +75,12 @@ function split(text: string): string[] {
 
 function text(value: unknown): string | undefined {
 	if (value === undefined || value === null) return undefined;
-	const joined = Array.isArray(value) ? value.map(String).join(", ") : String(value);
+	const joined = Array.isArray(value) ? value.map(str).join(", ") : str(value);
 	return plain(joined) || undefined;
 }
 
 function positive(value: unknown): number | undefined {
-	const n = typeof value === "number" ? value : Number(String(value ?? "").replace(/,/g, ""));
+	const n = typeof value === "number" ? value : Number(str(value).replace(/,/g, ""));
 	return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
@@ -91,7 +96,7 @@ function day(value: unknown): string | undefined {
 }
 
 export function readStatus(value: unknown): ReadingStatus | undefined {
-	switch (String(value ?? "").toLowerCase().replace(/[\s_-]/g, "")) {
+	switch (str(value).toLowerCase().replace(/[\s_-]/g, "")) {
 		case "unread": case "tbr": case "toread": return "unread";
 		case "inprogress": case "reading": return "reading";
 		case "completed": case "done": case "read": return "completed";
@@ -121,7 +126,7 @@ export function readTopics(value: unknown): string[] {
 }
 
 export function readIsbn(value: unknown): string | undefined {
-	const digits = String(value ?? "").replace(/[^0-9]/g, "");
+	const digits = str(value).replace(/[^0-9]/g, "");
 	return /^97[89]\d{10}$/.test(digits) ? digits : undefined;
 }
 
@@ -199,7 +204,7 @@ export function mergeBooks(books: Book[]): Book[] {
 			byKey.set(book.key, book);
 			continue;
 		}
-		const merged = { ...book, ...have } as Book;
+		const merged: Book = { ...book, ...have };
 		for (const field of ["authors", "topics", "keywords", "tags", "recommendedBy"] as const) {
 			merged[field] = have[field].length ? have[field] : book[field];
 		}

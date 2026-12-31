@@ -1,5 +1,5 @@
 import { STATUS_LABEL } from "./types.ts";
-import type { Book, ReadingStatus } from "./types.ts";
+import type { Book } from "./types.ts";
 import { spineSize } from "./geometry.ts";
 import { COLOR_FAMILIES, colorFamily, isColor, oklch } from "./color.ts";
 
@@ -42,7 +42,7 @@ export function facetValues(book: Book, facet: Facet): string[] {
 		case "keyword": return [...new Set([...book.keywords, ...book.tags])];
 		case "recommender": return book.recommendedBy;
 		case "rating": return book.rating ? ["★".repeat(Math.floor(book.rating)) + (book.rating % 1 ? "½" : "")] : [];
-		case "status": return book.status ? [STATUS_LABEL[book.status as ReadingStatus]] : [];
+		case "status": return book.status ? [STATUS_LABEL[book.status]] : [];
 		case "author": return book.authors;
 		case "publisher": return book.publisher ? [book.publisher] : [];
 		case "binding": return book.binding ? [book.binding] : [];
