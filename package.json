@@ -1,6 +1,6 @@
 {
 	"name": "cmds-bookshelf",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"private": true,
 	"type": "module",
 	"description": "Obsidian book notes as a shelf of real spines, in the app and on the web",
