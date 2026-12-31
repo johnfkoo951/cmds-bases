@@ -25,7 +25,7 @@
 
 ## 플러그인 설치
 
-아직 커뮤니티 목록에는 없습니다. 릴리스에서 `main.js`, `manifest.json`, `styles.css`를 받아 `.obsidian/plugins/cmds-bookshelf/`에 넣고, 설정 → 커뮤니티 플러그인의 **설치된 플러그인** 옆 새로고침 단추를 누른 뒤 켭니다. 켜기 전에는 이 보기를 쓰는 Base에 `Unknown view type: cmds-bookshelf`라고 나옵니다. 옵시디언 1.11.4 이상이 필요합니다.
+[커뮤니티 페이지](https://community.obsidian.md/plugins/cmds-bookshelf)에서 **Add to Obsidian**을 누르거나, 설정 → 커뮤니티 플러그인 → 탐색에서 "CMDS Bookshelf"를 찾아 설치합니다. 직접 넣으려면 릴리스에서 `main.js`, `manifest.json`, `styles.css`를 받아 `.obsidian/plugins/cmds-bookshelf/`에 넣고, **설치된 플러그인** 옆 새로고침 단추를 누른 뒤 켭니다. 켜기 전에는 이 보기를 쓰는 Base에 `Unknown view type: cmds-bookshelf`라고 나옵니다. 옵시디언 1.11.4 이상이 필요합니다.
 
 ## 볼트 밖으로 나가는 것
 
