@@ -12,9 +12,9 @@ const SAYS: Record<string, [number, string]> = {
 
 export async function POST(request: Request) {
 	const token = /^Bearer (cbs_[0-9a-f]{64})$/.exec(request.headers.get("authorization") ?? "")?.[1];
-	if (!token) return Response.json({ error: SAYS.bad_key![1] }, { status: 401 });
+	if (!token) return Response.json({ error: SAYS.bad_key?.[1] }, { status: 401 });
 	const body = (await request.json().catch(() => null)) as { format?: string; version?: number; books?: unknown; keep?: unknown } | null;
-	if (body?.format !== "cmds-shelf" || body.version !== 1 || !Array.isArray(body.books)) return Response.json({ error: SAYS.bad_shelf![1] }, { status: 400 });
+	if (body?.format !== "cmds-shelf" || body.version !== 1 || !Array.isArray(body.books)) return Response.json({ error: SAYS.bad_shelf?.[1] }, { status: 400 });
 	try {
 		const answer = await rpc<{ saved: number; total: number; handle: string }>("publish_books", { p_token: token, p_books: body.books, p_keep: Array.isArray(body.keep) ? body.keep : null });
 		revalidatePath(`/@${answer.handle}`);
