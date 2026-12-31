@@ -50,3 +50,43 @@ export function clothColor(key: string): string {
 	for (const ch of key) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
 	return CLOTH[h % CLOTH.length]!;
 }
+
+/** Colour names in the order they stand on the shelf: round the rainbow, then earth, then paper to ink. */
+export const COLOR_FAMILIES = ["빨강", "주황", "노랑", "초록", "청록", "파랑", "보라", "분홍", "갈색", "베이지", "흰색", "회색", "검정"] as const;
+export type ColorFamily = (typeof COLOR_FAMILIES)[number];
+
+/** OKLCH: lightness 0 to 1, chroma, and hue in degrees. Equal steps look equal, which HSL does not give. */
+export function oklch(color: string): { l: number; c: number; h: number } {
+	const [r, g, b] = [1, 3, 5].map((at) => {
+		const v = parseInt(color.slice(at, at + 2), 16) / 255;
+		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	}) as [number, number, number];
+	const x = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+	const y = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+	const z = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+	const A = 1.9779984951 * x - 2.428592205 * y + 0.4505937099 * z;
+	const B = 0.0259040371 * x + 0.7827717662 * y - 0.808675766 * z;
+	return { l: 0.2104542553 * x + 0.793617785 * y - 0.0040720468 * z, c: Math.hypot(A, B), h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+}
+
+/** The name a person would give the colour. Greys and browns are settled first: a hue means little without chroma. */
+export function colorFamily(color: string): ColorFamily {
+	const { l, c, h } = oklch(color);
+	const warm = h >= 20 && h < 115, red = h < 35 || h >= 335;
+	if (l < 0.2 || (l < 0.23 && c < 0.09) || (l < 0.3 && c < 0.05)) return "검정";
+	if (l > 0.95 && c < (warm ? 0.018 : 0.03)) return "흰색";
+	if (c < (l > 0.9 ? 0.018 : 0.025)) return l > 0.9 ? "흰색" : l < 0.35 ? "검정" : "회색";
+	if (red && l > 0.75 && c >= 0.035) return "분홍";
+	if (warm && l > 0.72 && c < (h < 100 ? 0.075 : 0.05)) return "베이지";
+	if (h >= 35 && h < 100 && l < 0.68 && c < 0.13) return "갈색";
+	if (red && l < 0.68 && c < (h >= 20 && h < 35 ? 0.1 : 0.06)) return "갈색";
+	if (h >= 335) return l < 0.5 ? "보라" : "분홍";
+	if (h < 12) return "분홍";
+	if (h < 38) return "빨강";
+	if (h < 75) return "주황";
+	if (h < 112 && l > 0.68) return "노랑";
+	if (h < 175) return "초록";
+	if (h < 220) return "청록";
+	if (h < 280) return "파랑";
+	return "보라";
+}

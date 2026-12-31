@@ -1,13 +1,14 @@
 import { STATUS_LABEL } from "./types.ts";
 import type { Book, ReadingStatus } from "./types.ts";
 import { spineSize } from "./geometry.ts";
+import { COLOR_FAMILIES, colorFamily, isColor, oklch } from "./color.ts";
 
-export const FACETS = ["topic", "keyword", "recommender", "rating", "status", "author", "publisher", "binding", "year"] as const;
+export const FACETS = ["topic", "keyword", "recommender", "rating", "status", "author", "publisher", "binding", "year", "color"] as const;
 export type Facet = (typeof FACETS)[number];
 
 export const FACET_LABEL: Record<Facet, string> = {
 	topic: "주제", keyword: "키워드", recommender: "추천인", rating: "별점", status: "읽은 상태",
-	author: "저자", publisher: "출판사", binding: "제본", year: "출간 연도",
+	author: "저자", publisher: "출판사", binding: "제본", year: "출간 연도", color: "표지 색깔",
 };
 
 export const SORTS = ["shelf", "title", "author", "height", "thickness", "color", "published", "added", "rating"] as const;
@@ -31,7 +32,7 @@ export const EMPTY_QUERY: ShelfQuery = { text: "", filters: {}, sort: "shelf", g
 
 const NONE: Record<Facet, string> = {
 	topic: "주제 없음", keyword: "키워드 없음", recommender: "추천인 없음", rating: "별점 없음", status: "상태 없음",
-	author: "저자 없음", publisher: "출판사 없음", binding: "제본 정보 없음", year: "출간 연도 없음",
+	author: "저자 없음", publisher: "출판사 없음", binding: "제본 정보 없음", year: "출간 연도 없음", color: "표지 색 없음",
 };
 
 /** Every value a book has for a facet. Keywords include tags: people look for both in one place. */
@@ -46,6 +47,7 @@ export function facetValues(book: Book, facet: Facet): string[] {
 		case "publisher": return book.publisher ? [book.publisher] : [];
 		case "binding": return book.binding ? [book.binding] : [];
 		case "year": return book.published ? [book.published.slice(0, 4)] : [];
+		case "color": return isColor(book.color) ? [colorFamily(book.color)] : [];
 	}
 }
 
@@ -82,8 +84,12 @@ export function facetCounts(books: Book[], query: ShelfQuery, facet: Facet): { v
 	for (const value of query.filters[facet] ?? []) if (!counts.has(value)) counts.set(value, 0);
 	const rows = [...counts].map(([value, count]) => ({ value, count }));
 	if (facet === "rating" || facet === "year") return rows.sort((a, b) => b.value.localeCompare(a.value, "ko"));
+	if (facet === "color") return rows.sort((a, b) => colorPlace(a.value) - colorPlace(b.value));
 	return rows.sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, "ko"));
 }
+
+const colorPlace = (name: string) => (COLOR_FAMILIES as readonly string[]).indexOf(name);
+const lightness = (book: Book) => isColor(book.color) ? oklch(book.color).l : 0;
 
 function hue(color?: string): number {
 	if (!color) return 999;
@@ -139,11 +145,13 @@ export function arrange(books: Book[], query: ShelfQuery): ShelfGroup[] {
 		if (wanted?.length && facet !== "topic") values = values.filter((v) => wanted.includes(v));
 		for (const value of values.length ? values : [NONE[facet]]) groups.set(value, [...(groups.get(value) ?? []), book]);
 	}
+	// On a colour shelf the usual topic order means nothing, so the books run from light to dark.
+	if (facet === "color" && query.sort === "shelf") for (const list of groups.values()) list.sort((a, b) => lightness(b) - lightness(a));
 	const last = NONE[facet];
 	return [...groups]
 		.map(([name, list]) => ({ name, books: list }))
 		.sort((a, b) => Number(a.name === last) - Number(b.name === last)
-			|| (facet === "rating" || facet === "year" ? b.name.localeCompare(a.name, "ko") : b.books.length - a.books.length || a.name.localeCompare(b.name, "ko")));
+			|| (facet === "color" ? colorPlace(a.name) - colorPlace(b.name) : facet === "rating" || facet === "year" ? b.name.localeCompare(a.name, "ko") : b.books.length - a.books.length || a.name.localeCompare(b.name, "ko")));
 }
 
 export function queryToParams(query: ShelfQuery): URLSearchParams {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { bookFromNote, list, mergeBooks, plain, readRating, readTopics, unifyWords } from "../core/extract.ts";
 import { letterSize, sizedImage, spineSize, spineTitle, thicknessFromPages } from "../core/geometry.ts";
 import { EMPTY_QUERY, arrange, facetCounts, matches, queryFromParams, queryToParams } from "../core/shelf.ts";
-import { dominantColor, inkFor } from "../core/color.ts";
+import { colorFamily, dominantColor, inkFor } from "../core/color.ts";
 import type { Book } from "../core/types.ts";
 
 const note = {
@@ -97,6 +97,25 @@ test("colour: a red title on white paper gives red, ink stays readable", () => {
 	assert.equal(dominantColor(px), "#c8141e");
 	assert.equal(inkFor("#134538"), "#ffffff");
 	assert.equal(inkFor("#f4e3a0"), "#1b1b1b");
+});
+
+test("colour names agree with the eye", () => {
+	const named: [string, string][] = [
+		["#e6151b", "빨강"], ["#f25b13", "주황"], ["#f7ed07", "노랑"], ["#38a338", "초록"], ["#8f9232", "초록"], ["#2b8b8d", "청록"],
+		["#126cb4", "파랑"], ["#050668", "파랑"], ["#6942bb", "보라"], ["#ec75aa", "분홍"], ["#835012", "갈색"], ["#483633", "갈색"],
+		["#f3d8c7", "베이지"], ["#fdfcfb", "흰색"], ["#e2dedb", "흰색"], ["#b2b2b2", "회색"], ["#a89996", "회색"], ["#14171a", "검정"], ["#ffffff", "흰색"], ["#000000", "검정"],
+	];
+	for (const [color, name] of named) assert.equal(colorFamily(color), name, color);
+});
+
+test("colour shelves follow the rainbow, light to dark, books without a cover last", () => {
+	const shelf = [make("검은 책", { color: "#14171a" }), make("표지 없는 책", {}), make("남색 책", { color: "#0c108d" }), make("하늘색 책", { color: "#a4d0f4" }), make("빨간 책", { color: "#e6151b" })];
+	const groups = arrange(shelf, { ...EMPTY_QUERY, group: "color" });
+	assert.deepEqual(groups.map((g) => g.name), ["빨강", "파랑", "검정", "표지 색 없음"]);
+	assert.deepEqual(groups[1]!.books.map((b) => b.title), ["하늘색 책", "남색 책"]);
+	assert.deepEqual(arrange(shelf, { ...EMPTY_QUERY, group: "color", sort: "title" })[1]!.books.map((b) => b.title), ["남색 책", "하늘색 책"]);
+	assert.deepEqual(facetCounts(shelf, EMPTY_QUERY, "color").map((r) => r.value), ["빨강", "파랑", "검정"]);
+	assert.equal(arrange(shelf, { ...EMPTY_QUERY, filters: { color: ["파랑"] } })[0]!.books.length, 2);
 });
 
 test("lettering fits the spine", () => {

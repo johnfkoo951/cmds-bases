@@ -5,11 +5,16 @@ import type { Book } from "../../core/types.ts";
 import { spineSize } from "../../core/geometry.ts";
 import { EMPTY_QUERY, FACETS, FACET_LABEL, SORTS, SORT_LABEL, arrange, facetCounts, fold, queryFromParams, queryToParams } from "../../core/shelf.ts";
 import type { Facet, ShelfQuery, Sort } from "../../core/shelf.ts";
+import type { ColorFamily } from "../../core/color.ts";
 import type { Owner } from "../lib/types.ts";
 import { nameOf } from "../lib/types.ts";
 import { BookDialog } from "./BookDialog.tsx";
 import { Rest, Slot } from "./Spine.tsx";
 
+const DOT: Record<ColorFamily, string> = {
+	빨강: "#dc3030", 주황: "#ee7a2c", 노랑: "#f3cf33", 초록: "#3f9a50", 청록: "#23929a", 파랑: "#2f66c0", 보라: "#7a52b8",
+	분홍: "#e87ba6", 갈색: "#8a5a38", 베이지: "#e9d7b8", 흰색: "#ffffff", 회색: "#9a9c9b", 검정: "#1c1c1c",
+};
 const SIZES = { min: 0.6, max: 3.8, start: 1 };
 
 export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
@@ -85,7 +90,7 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 			if (e.key === "/") { e.preventDefault(); search.current?.focus(); }
 			else if (e.key === "?") setHelp((h) => !h);
 			else if (e.key === "Escape") { setHelp(false); setPanel(null); }
-			else if (/^[1-9]$/.test(e.key) && FACETS[Number(e.key) - 1]) { const f = FACETS[Number(e.key) - 1]!; setPanel((p) => (p === f ? null : f)); }
+			else if (/^[0-9]$/.test(e.key)) { const f = FACETS[(Number(e.key) + 9) % 10]; if (f) setPanel((p) => (p === f ? null : f)); }
 		};
 		addEventListener("keydown", onKey);
 		return () => removeEventListener("keydown", onKey);
@@ -144,7 +149,7 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 			<div className="facets" role="group" aria-label="거르기">
 				{FACETS.map((f, i) => (
 					<button key={f} type="button" aria-expanded={panel === f} aria-controls="facet-panel" onClick={() => setPanel(panel === f ? null : f)}>
-						{FACET_LABEL[f]}{query.filters[f]?.length ? <b>{query.filters[f]!.length}</b> : <kbd>{i + 1}</kbd>}
+						{FACET_LABEL[f]}{query.filters[f]?.length ? <b>{query.filters[f]!.length}</b> : <kbd>{(i + 1) % 10}</kbd>}
 					</button>
 				))}
 			</div>
@@ -188,7 +193,7 @@ function FacetPanel({ facet, books, query, toggle }: { facet: Facet; books: Book
 		<div className="panel" id="facet-panel">
 			{rows.length > 24 && <input type="search" value={text} placeholder={`${FACET_LABEL[facet]} 찾기`} aria-label={`${FACET_LABEL[facet]} 찾기`} onChange={(e) => setText(e.target.value)} onCompositionEnd={(e) => setText(e.currentTarget.value)} />}
 			<div className="values">
-				{shown.map((r) => <button key={r.value} type="button" aria-pressed={have.includes(r.value)} onClick={() => toggle(facet, r.value)}>{r.value}<span>{r.count}</span></button>)}
+				{shown.map((r) => <button key={r.value} type="button" aria-pressed={have.includes(r.value)} onClick={() => toggle(facet, r.value)}>{facet === "color" && <i className="dot" style={{ background: DOT[r.value as ColorFamily] }} aria-hidden />}{r.value}<span>{r.count}</span></button>)}
 			</div>
 			{match.length > shown.length && <p>{match.length - shown.length}개가 더 있습니다. 위 칸에 적어 찾아보세요.</p>}
 			{rows.length === 0 && <p>이 책장에는 {FACET_LABEL[facet]} 정보가 없습니다.</p>}
@@ -204,7 +209,7 @@ function Help({ close }: { close: () => void }) {
 			<h2>단축키</h2>
 			<dl>
 				<dt><kbd>/</kbd> <kbd>⌘K</kbd></dt><dd>찾기</dd>
-				<dt><kbd>1</kbd>에서 <kbd>9</kbd></dt><dd>거르기 칸 열고 닫기</dd>
+				<dt><kbd>1</kbd>에서 <kbd>9</kbd>, <kbd>0</kbd></dt><dd>거르기 칸 열고 닫기</dd>
 				<dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>책 사이를 옮겨 다니기, 꺼낸 책 돌리기</dd>
 				<dt><kbd>Enter</kbd></dt><dd>책 꺼내기</dd>
 				<dt><kbd>Esc</kbd></dt><dd>다시 꽂기, 닫기</dd>

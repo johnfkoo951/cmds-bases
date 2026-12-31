@@ -41,6 +41,13 @@ const parts = {
 		const first = page.locator('#facet-panel .values button').first(); const who = (await first.innerText()).replace(/\s*\d+$/, ''); await first.click(); const some = await count(page); assert.notEqual(some, `${total}권`);
 		assert.equal(new URL(page.url()).searchParams.get('recommender'), who); await page.reload(); await page.waitForSelector('.picked'); assert.equal(await count(page), some); ok('a filter survives a reload through the address');
 		await page.click('text=모두 지우기'); await page.keyboard.press('Escape');
+		await page.getByLabel('칸 나누기').selectOption('color'); await page.waitForSelector('.cbs-group-name');
+		const shelves = await page.locator('.cbs-group-name').evaluateAll((els) => els.map((el) => el.firstChild.textContent));
+		const rainbow = ['빨강', '주황', '노랑', '초록', '청록', '파랑', '보라', '분홍', '갈색', '베이지', '흰색', '회색', '검정', '표지 색 없음'];
+		assert.ok(shelves.length > 5); assert.deepEqual(shelves, rainbow.filter((n) => shelves.includes(n))); assert.equal(await page.locator('.cbs-slot[data-key]').count(), total); assert.match(page.url(), /group=color/);
+		await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('0'); await page.waitForSelector('#facet-panel .dot'); await page.locator('#facet-panel button', { hasText: '파랑' }).click();
+		assert.deepEqual(await page.locator('.cbs-group-name').evaluateAll((els) => els.map((el) => el.firstChild.textContent)), ['파랑']); ok('cover colours make shelves in rainbow order, and filter');
+		await page.click('text=모두 지우기'); await page.keyboard.press('Escape'); await page.getByLabel('칸 나누기').selectOption('');
 
 		const book = page.locator('[data-key="9791189782900"]'); await book.focus(); await page.keyboard.press('Enter'); await page.waitForSelector('dialog.book[open]');
 		assert.match(await page.locator('dialog.book dl').innerText(), /128 × 188 × 21 mm, 370 g/); await page.waitForSelector('dialog.book .summary');
@@ -52,7 +59,7 @@ const parts = {
 		for (const url of ['/shelves', '/@yohan', '/b/9791189782900', '/privacy', '/login', '/me', '/sitemap.xml']) assert.equal((await page.goto(WEB + url)).status(), 200, url); ok('every page answers');
 		assert.equal((await page.goto(WEB + '/@nobody')).status(), 404);
 		const phone = await open(browser, { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
-		for (const url of ['/', '/?group=topic', '/shelves', '/b/9791189782900', '/login', '/privacy']) { await phone.goto(WEB + url); await phone.waitForTimeout(250); const over = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, url + ' overflows by ' + over); } ok('nothing runs off a 360px screen');
+		for (const url of ['/', '/?group=topic', '/?group=color', '/shelves', '/b/9791189782900', '/login', '/privacy']) { await phone.goto(WEB + url); await phone.waitForTimeout(250); const over = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, url + ' overflows by ' + over); } ok('nothing runs off a 360px screen');
 	},
 	async people(browser) {
 		const stamp = Date.now().toString(36), a = await open(browser), b = await open(browser);
