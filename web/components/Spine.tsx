@@ -19,7 +19,6 @@ export function SpineFace({ book, big = false, onShape }: { book: Book; big?: bo
 	if (book.spine && !broken) {
 		if (!needsTrim(book.spine)) {
 			const large = sizedImage(book.spine, "XL")!, small = sizedImage(book.spine, "L")!;
-			// eslint-disable-next-line @next/next/no-img-element
 			return <img ref={img} src={big ? large : small} srcSet={big ? undefined : `${small} 1x, ${large} 2x`} alt="" loading={big ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" draggable={false} onLoad={(e) => onShape?.(e.currentTarget)} onError={() => setBroken(true)} />;
 		}
 		if (book.spineBox) {

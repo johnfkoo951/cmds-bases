@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 // @ts-expect-error plain JavaScript helper
 import { callAs, openDatabase } from "../web/dev/database.mjs";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 let db: any;
 const id: Record<string, string> = {};
 const as = (who: string | null, fn: string, args = {}): Promise<any> => callAs(db, who && id[who], fn, args);

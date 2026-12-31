@@ -10,7 +10,6 @@ export function Header() {
 	const at = (href: string) => (path === href ? "page" : undefined);
 	return (
 		<header className="top">
-			{/* eslint-disable-next-line @next/next/no-img-element */}
 			<Link className="mark" href="/"><img src="/assets/cmds-logo-round.png" width={28} height={28} alt="" />CMDS Bookshelf</Link>
 			<nav aria-label="사이트">
 				<Link href="/" aria-current={at("/")}>책장</Link>

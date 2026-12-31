@@ -41,7 +41,6 @@ export function Book3D({ book: given, maxHeight = 400, maxWidth = 280 }: { book:
 				<div className="cbs-face cbs-front">
 					{noCover
 						? <div className="cbs-cover-text"><b>{book.title}</b><span>{book.authors.join(", ")}</span></div>
-						// eslint-disable-next-line @next/next/no-img-element
 						: <img src={sizedImage(book.cover, "XL")} alt="" referrerPolicy="no-referrer" draggable={false} onError={() => setNoCover(true)} />}
 				</div>
 				<div className="cbs-face cbs-left"><SpineFace book={book} big onShape={onShape} /></div>
