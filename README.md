@@ -58,7 +58,7 @@ Nothing, until you run **Publish this bookshelf**. Then: title, authors, publish
 
 - **Pictures.** The shelf view loads covers and spines from the addresses in your notes (`cover_url`, `spine_url`), usually a bookstore such as `image.yes24.com`. The first time it sees a picture it also reads its colour and proportions, and keeps the result in the plugin's own data file.
 - **Publishing, optional.** Only the command **Publish this bookshelf** sends anything, and only to the website in the settings, `https://books.cmdspace.work` unless you change it. Publishing needs a free account there (Google sign-in) and a key you make on its My page. The shelf view itself needs no account. What the website keeps, and for how long, is in its [privacy notice](https://books.cmdspace.work/privacy).
-- No telemetry, no ads, no payment. The plugin reads only notes in your vault.
+- No telemetry, no ads, no payment. The plugin reads notes in your vault and, on its first run, the settings file of CMDS Bookshelf if there is one.
 
 ## Develop
 
