@@ -1,7 +1,7 @@
 {
 	"id": "cmds-bookshelf",
 	"name": "CMDS Bookshelf",
-	"version": "0.1.4",
+	"version": "0.1.5",
 	"minAppVersion": "1.11.4",
 	"description": "Show book notes in a Base as a shelf of real spines, drawn to their actual size in millimetres, and publish the shelf to the web.",
 	"author": "Yohan Koo",
