@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { call, day, useSession, why } from "../lib/client.ts";
+import { composing } from "../lib/ime.ts";
 import type { Comment, Profile } from "../lib/types.ts";
 import { nameOf } from "../lib/types.ts";
 import { starText } from "./BookFacts.tsx";
@@ -68,7 +69,7 @@ function Write({ bookKey, parent, onDone }: { bookKey: string; parent?: number; 
 		<form className="write" onSubmit={(e) => { e.preventDefault(); void send(); }}>
 			<textarea value={body} maxLength={1000} rows={parent ? 2 : 3} autoFocus={!!parent} aria-label={parent ? "답글" : "의견"} placeholder={parent ? "답글을 적어 주세요" : "이 책을 읽고 든 생각을 적어 주세요"}
 				onChange={(e) => setBody(e.target.value)}
-				onKeyDown={(e) => { if (!e.nativeEvent.isComposing && e.keyCode !== 229 && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }} />
+				onKeyDown={(e) => { if (!composing(e.nativeEvent) && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }} />
 			<div>
 				{!parent && <fieldset className="stars"><legend className="hide">별점 (주지 않아도 됩니다)</legend>
 					{[1, 2, 3, 4, 5].map((n) => <label key={n} className={n <= stars ? "on" : ""}><input type="radio" name="stars" value={n} checked={stars === n} onChange={() => setStars(n)} onClick={() => { if (stars === n) setStars(0); }} /><span className="hide">별 {n}개</span><span aria-hidden>★</span></label>)}
@@ -84,7 +85,7 @@ function Write({ bookKey, parent, onDone }: { bookKey: string; parent?: number; 
 /** A second press on the same spot confirms, so nothing is lost to a slip. */
 export function Sure({ ask, sure, done, go }: { ask: string; sure: string; done?: string; go: () => void }) {
 	const [step, setStep] = useState(0);
-	useEffect(() => { if (step !== 1) return; const id = setTimeout(() => setStep(0), 4000); return () => clearTimeout(id); }, [step]);
+	useEffect(() => { if (step !== 1) return; const id = window.setTimeout(() => setStep(0), 4000); return () => window.clearTimeout(id); }, [step]);
 	if (step === 2 && done) return <span className="quiet">{done}</span>;
 	return <button type="button" className={step ? "plain danger" : "plain"} onClick={() => { if (!step) setStep(1); else { setStep(done ? 2 : 0); go(); } }}>{step ? sure : ask}</button>;
 }

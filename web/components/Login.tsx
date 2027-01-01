@@ -11,6 +11,11 @@ export function Login() {
 	const [email, setEmail] = useState("");
 	const [state, setState] = useState<"" | "busy" | "sent" | "failed">("");
 	const back = () => `${location.origin}/auth/callback?next=${encodeURIComponent(safeNext(new URLSearchParams(location.search).get("next")))}`;
+	const mail = async () => {
+		setState("busy");
+		const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: back() } });
+		setState(error ? "failed" : "sent");
+	};
 	return (
 		<main className="narrow">
 			<h1>로그인</h1>
@@ -18,11 +23,7 @@ export function Login() {
 			{LOGIN.includes("google") && <button type="button" className="main wide" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } })}>Google로 계속하기</button>}
 			{LOGIN.includes("email") && (state === "sent"
 				? <p className="invite" role="status">{email}로 로그인 링크를 보냈습니다. 이 브라우저에서 열어 주세요.</p>
-				: <form className="mail" onSubmit={async (e) => {
-					e.preventDefault(); setState("busy");
-					const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: back() } });
-					setState(error ? "failed" : "sent");
-				}}>
+				: <form className="mail" onSubmit={(e) => { e.preventDefault(); void mail(); }}>
 					<label>이메일<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
 					<button disabled={state === "busy"}>로그인 링크 받기</button>
 					{state === "failed" && <p className="error" role="alert">메일을 보내지 못했습니다. 주소를 확인하고 다시 해 주세요.</p>}

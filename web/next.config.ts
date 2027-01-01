@@ -1,6 +1,7 @@
-import path from "node:path";
 import type { NextConfig } from "next";
 
+/** The repository: the website reads ../core. */
+const ROOT = import.meta.dirname.replace(/[\\/][^\\/]+$/, "");
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54399";
 const dev = process.env.NODE_ENV !== "production";
 const pictures = ["image.yes24.com", "contents.kyobobook.co.kr", "image.aladin.co.kr", "shopping-phinf.pstatic.net", "bookthumb-phinf.pstatic.net", "covers.openlibrary.org", "books.google.com"].map((h) => `https://${h}`).join(" ");
@@ -18,8 +19,8 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
-	turbopack: { root: path.join(import.meta.dirname, "..") },
-	outputFileTracingRoot: path.join(import.meta.dirname, ".."),
+	turbopack: { root: ROOT },
+	outputFileTracingRoot: ROOT,
 	poweredByHeader: false,
 	env: { BUILD_STAMP: new Date().toISOString() },
 	async headers() {

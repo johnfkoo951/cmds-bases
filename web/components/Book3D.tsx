@@ -6,6 +6,8 @@ import { sizedImage, spineSize, thicknessByPhoto } from "../../core/geometry.ts"
 import { measures } from "../lib/measures.ts";
 import { SpineFace, useShape } from "./Spine.tsx";
 
+const STEPS = new Map([["ArrowLeft", { turn: -20, tilt: 0 }], ["ArrowRight", { turn: 20, tilt: 0 }], ["ArrowUp", { turn: 0, tilt: 10 }], ["ArrowDown", { turn: 0, tilt: -10 }]]);
+
 /** One book in true proportion. It arrives spine first, turns to its cover, and can be dragged or turned with the arrow keys. */
 export function Book3D({ book: given, maxHeight = 400, maxWidth = 280 }: { book: Book; maxHeight?: number; maxWidth?: number }) {
 	const [book, onShape] = useShape(given);
@@ -13,7 +15,7 @@ export function Book3D({ book: given, maxHeight = 400, maxWidth = 280 }: { book:
 	const [held, setHeld] = useState(false);
 	const [noCover, setNoCover] = useState(!book.cover);
 	const from = useRef<{ x: number; y: number; turn: number; tilt: number } | null>(null);
-	useEffect(() => { const id = setTimeout(() => setPose({ turn: 34, tilt: 0 }), 80); return () => clearTimeout(id); }, []);
+	useEffect(() => { const id = window.setTimeout(() => setPose({ turn: 34, tilt: 0 }), 80); return () => window.clearTimeout(id); }, []);
 	const size = spineSize(book);
 	const scale = Math.min(1.9, maxHeight / size.height, maxWidth / size.width);
 	return (
@@ -25,10 +27,10 @@ export function Book3D({ book: given, maxHeight = 400, maxWidth = 280 }: { book:
 				aria-label={`${book.title} 표지와 책등. 끌거나 화살표로 돌릴 수 있습니다.`}
 				tabIndex={0}
 				onKeyDown={(e) => {
-					const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
+					const step = STEPS.get(e.key);
 					if (!step) return;
 					e.preventDefault(); e.stopPropagation();
-					setPose((p) => ({ turn: p.turn + step[0]!, tilt: Math.max(-35, Math.min(35, p.tilt + step[1]!)) }));
+					setPose((p) => ({ turn: p.turn + step.turn, tilt: Math.max(-35, Math.min(35, p.tilt + step.tilt)) }));
 				}}
 				onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY, ...pose }; e.currentTarget.setPointerCapture(e.pointerId); setHeld(true); }}
 				onPointerMove={(e) => {

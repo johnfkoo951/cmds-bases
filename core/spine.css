@@ -7,7 +7,7 @@
 	align-items: flex-end;
 }
 /* Small groups share a shelf: each asks for the width of its books and grows into what is left. */
-.cbs-groups { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 26px; row-gap: 26px; }
+.cbs-groups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px; }
 .cbs-group { flex: 1 1 min(100%, max(150px, calc(var(--sum) * var(--s, 1) * 1px + var(--n) * 1px))); min-width: 0; }
 .cbs-group-name { display: flex; gap: 0.45em; align-items: baseline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cbs-slot {

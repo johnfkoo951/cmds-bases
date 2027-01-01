@@ -21,7 +21,7 @@ export function Header() {
 				<button type="button" className="theme" aria-label="밝은 화면과 어두운 화면 바꾸기" onClick={() => {
 					const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
 					document.documentElement.dataset.theme = next;
-					localStorage.setItem("theme", next);
+					window.localStorage.setItem("theme", next);
 				}}><span className="sun">어둡게</span><span className="moon">밝게</span></button>
 			</nav>
 		</header>

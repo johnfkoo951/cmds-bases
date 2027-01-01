@@ -24,8 +24,8 @@ const SAYS: Record<string, string> = {
 };
 
 export async function call<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
-	const { data, error } = await supabase.rpc(`bookshelf_${name}`, args);
-	if (!error) return data as T;
+	const { data, error } = (await supabase.rpc(`bookshelf_${name}`, args)) as { data: T; error: { message: string } | null };
+	if (!error) return data;
 	const code = Object.keys(SAYS).find((k) => error.message === k);
 	throw new Error(code ? SAYS[code] : "연결이 되지 않았습니다. 잠시 뒤에 다시 해 주세요.");
 }

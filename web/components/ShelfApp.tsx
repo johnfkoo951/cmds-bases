@@ -7,6 +7,7 @@ import { EMPTY_QUERY, FACETS, FACET_LABEL, SORTS, SORT_LABEL, arrange, facetCoun
 import type { Facet, ShelfQuery, Sort } from "../../core/shelf.ts";
 import type { ColorFamily } from "../../core/color.ts";
 import type { Owner } from "../lib/types.ts";
+import { composing } from "../lib/ime.ts";
 import { nameOf } from "../lib/types.ts";
 import { BookDialog } from "./BookDialog.tsx";
 import { Rest, Slot } from "./Spine.tsx";
@@ -35,7 +36,7 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 
 	useEffect(() => {
 		readAddress();
-		const saved = Number(localStorage.getItem("shelf-size"));
+		const saved = Number(window.localStorage.getItem("shelf-size"));
 		if (saved >= SIZES.min && saved <= SIZES.max) setSize(saved);
 		ready.current = true;
 		addEventListener("popstate", readAddress);
@@ -71,7 +72,7 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 
 	const show = useCallback((key: string) => { history.pushState({ book: true }, "", address(query, key)); setOpen(key); }, [address, query]);
 	const close = useCallback(() => {
-		if (history.state?.book) history.back(); else { history.replaceState(null, "", address(query, null)); setOpen(null); }
+		if ((history.state as { book?: boolean } | null)?.book) history.back(); else { history.replaceState(null, "", address(query, null)); setOpen(null); }
 	}, [address, query]);
 
 	// However a book is put back (Esc, the button, the browser's back), the hand returns to its place on the shelf.
@@ -83,7 +84,7 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
-			if (e.isComposing || e.keyCode === 229 || e.altKey) return;
+			if (composing(e) || e.altKey) return;
 			const typing = (e.target as HTMLElement).closest("input, textarea, select, [contenteditable]");
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); search.current?.focus(); return; }
 			if (e.metaKey || e.ctrlKey || typing || open) return;
@@ -126,7 +127,7 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 						onChange={(e) => change({ text: e.target.value })}
 						onCompositionEnd={(e) => change({ text: e.currentTarget.value })}
 						onKeyDown={(e) => {
-							if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+							if (composing(e.nativeEvent)) return;
 							if (e.key === "Escape") { change({ text: "" }); e.currentTarget.blur(); }
 							if (e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); wall.current?.querySelector<HTMLElement>("[data-key]")?.focus(); }
 						}} />
@@ -142,14 +143,14 @@ export function ShelfApp({ owner, books }: { owner: Owner; books: Book[] }) {
 					</select>
 				</label>
 				<label className="size">책 크기
-					<input type="range" min={SIZES.min} max={SIZES.max} step={0.1} value={size} onChange={(e) => { const v = Number(e.target.value); setSize(v); localStorage.setItem("shelf-size", String(v)); }}
+					<input type="range" min={SIZES.min} max={SIZES.max} step={0.1} value={size} onChange={(e) => { const v = Number(e.target.value); setSize(v); window.localStorage.setItem("shelf-size", String(v)); }}
 						aria-valuetext={size >= 3.7 ? "실물에 가까운 크기" : `실물의 약 ${Math.round((size / 3.78) * 100)}퍼센트`} />
 				</label>
 			</div>
 			<div className="facets" role="group" aria-label="거르기">
 				{FACETS.map((f, i) => (
 					<button key={f} type="button" aria-expanded={panel === f} aria-controls="facet-panel" onClick={() => setPanel(panel === f ? null : f)}>
-						{FACET_LABEL[f]}{query.filters[f]?.length ? <b>{query.filters[f]!.length}</b> : <kbd>{(i + 1) % 10}</kbd>}
+						{FACET_LABEL[f]}{query.filters[f]?.length ? <b>{query.filters[f].length}</b> : <kbd>{(i + 1) % 10}</kbd>}
 					</button>
 				))}
 			</div>

@@ -1,5 +1,5 @@
 import { Notice, Plugin, PluginSettingTab, SecretComponent, Setting, debounce, normalizePath } from "obsidian";
-import type { TFile } from "obsidian";
+import type { SettingDefinitionItem, TFile } from "obsidian";
 import type { Book } from "../core/types.ts";
 import { bookFromNote } from "../core/extract.ts";
 import { needsTrim } from "../core/geometry.ts";
@@ -102,12 +102,35 @@ export default class CmdsBookshelf extends Plugin {
 class ShelfSettings extends PluginSettingTab {
 	constructor(private plugin: CmdsBookshelf) { super(plugin.app, plugin); }
 
+	/** Obsidian 1.13 and later draws the tab from this list and finds it in the settings search. Keep it in step with display(). */
+	getSettingDefinitions(): SettingDefinitionItem<keyof Settings>[] {
+		return [
+			{ name: t.tokenName, desc: t.tokenDesc, render: (row) => { this.addKey(row); } },
+			{ name: t.recName, desc: t.recDesc, control: { type: "toggle", key: "publishRecommenders" } },
+			{ name: t.sumName, desc: t.sumDesc, control: { type: "toggle", key: "publishSummary" } },
+			{ name: t.serverName, desc: t.serverDesc, control: { type: "text", key: "server", placeholder: DEFAULTS.server } },
+		];
+	}
+
+	/** The inherited version saves the settings alone, over the picture facts kept in the same file. */
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		const { settings } = this.plugin;
+		if (key === "server") settings.server = (typeof value === "string" && value.trim()) || DEFAULTS.server;
+		else if (key === "publishRecommenders" || key === "publishSummary") settings[key] = value === true;
+		await this.plugin.save();
+	}
+
+	private addKey(row: Setting): void {
+		const { plugin } = this;
+		row.addComponent((el) => new SecretComponent(this.app, el).setValue(plugin.settings.tokenSecret).onChange((v) => { plugin.settings.tokenSecret = v ?? ""; void plugin.save(); }));
+	}
+
+	/** Obsidian before 1.13. */
 	display(): void {
 		const { containerEl, plugin } = this;
 		const { settings } = plugin;
 		containerEl.empty();
-		new Setting(containerEl).setName(t.tokenName).setDesc(t.tokenDesc).addComponent((el) =>
-			new SecretComponent(this.app, el).setValue(settings.tokenSecret).onChange((v) => { settings.tokenSecret = v ?? ""; void plugin.save(); }));
+		this.addKey(new Setting(containerEl).setName(t.tokenName).setDesc(t.tokenDesc));
 		new Setting(containerEl).setName(t.recName).setDesc(t.recDesc).addToggle((c) =>
 			c.setValue(settings.publishRecommenders).onChange((v) => { settings.publishRecommenders = v; void plugin.save(); }));
 		new Setting(containerEl).setName(t.sumName).setDesc(t.sumDesc).addToggle((c) =>
