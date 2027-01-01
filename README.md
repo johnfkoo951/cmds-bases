@@ -11,7 +11,7 @@ Your Obsidian book notes as a shelf of real spines, each drawn to its actual siz
 | Part | Folder | What it does |
 |---|---|---|
 | Clipper templates | `templates/` | Obsidian Web Clipper templates that read a Yes24 book page into properties: size, pages, binding, cover and spine photo. A Kyobo template is included for reference |
-| Obsidian plugin | `src/` | A **Bookshelf** view for Bases, and a command that publishes the shelf |
+| Obsidian plugin | `src/` | A **Bookshelf** view and a **Bible shelf** view for Bases, and a command that publishes the bookshelf |
 | Website | `web/` | The published shelf: filter by topic, keyword, recommender, rating and more, pull a book out, leave a comment |
 | Shared code | `core/` | Reading notes, sizes, colours, filters and the spine styles both sides use |
 | Database | `supabase/` | One SQL migration: shelves, comments, reports, publishing keys |
@@ -22,6 +22,16 @@ Your Obsidian book notes as a shelf of real spines, each drawn to its actual siz
 - Width, height and thickness come from `bookWidth`, `bookHeight` and `bookThickness` in millimetres. When there is a spine photo, the spine is drawn in the photo's own proportions, because bookstores often round the thickness they list. With neither, thickness is estimated from the page count and marked as a guess.
 - Click a book to pull it out: it turns from spine to cover, with its sizes drawn beside it. Drag to turn it.
 - Sorting, grouping and filtering are the Base's own. Without a sort, books stand by topic, then author, then height.
+
+## The Bible shelf
+
+A second view for Bases: the 66 books of the Bible as spines, one band a chapter, darker where more of your notes are. It shows at a glance what you have read closely and what you have not opened yet.
+
+- It reads what study notes usually have: tags such as `#John3`, `#bible/John/3` or `#요한복음3`, and links such as `[[John 3]]` or `[[John 3#16]]`. English and Korean names and common short forms work. A property with the passage written out (`Luke 1:46-56`, `창세기 1-3장`) can be chosen in the view's settings.
+- Click a chapter to see its notes, or start a new one there. Arrow keys walk the shelf and the chapters.
+- Group the Base by year or speaker and each group gets a shelf of its own.
+- Nothing from this view is published. The publishing command only takes books from the Bookshelf view.
+- **Create a Bible shelf Base** makes one to start from. Add a folder or tag filter, so that only your study notes are counted.
 
 ## Install the plugin
 

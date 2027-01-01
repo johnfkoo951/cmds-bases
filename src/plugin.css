@@ -22,3 +22,35 @@
 	.cbs-modal .modal-content { grid-template-columns: minmax(0, 1fr); }
 	.cbs-modal .cbs-stage { min-height: 320px; }
 }
+
+/* The Bible shelf: one spine a book, one band a chapter, darker where more notes are. */
+.cbb-group { margin-bottom: 28px; }
+.cbb-head { display: flex; gap: 0.6em; align-items: baseline; margin-bottom: 4px; }
+.cbb-key { font-weight: var(--font-semibold); }
+.cbb-row { display: flex; flex-wrap: wrap; align-items: flex-start; margin-bottom: 12px; --board: #b8926a; --board-edge: #8f6d49; }
+.theme-dark .cbb-row { --board: #6d5036; --board-edge: #4b3622; }
+.cbb-slot { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 26px; cursor: pointer; border-radius: 4px; }
+.cbb-slot.is-first { padding-inline-start: 14px; }
+.cbb-slot:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.cbb-section { position: absolute; top: 4px; inset-inline-start: 2px; white-space: nowrap; font-size: var(--font-ui-smaller); color: var(--text-muted); pointer-events: none; }
+.cbb-slot.is-first .cbb-section { inset-inline-start: 16px; }
+.cbb-spine { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), 1fr); gap: 1px 2px; width: calc(var(--cols) * 11px + 9px); height: var(--bh); margin: 0 2px; padding: 4px; background: var(--background-primary-alt); border: 1px solid var(--background-modifier-border); border-bottom: 0; border-radius: 2px 2px 0 0; transition: transform 0.16s ease-out; }
+.cbb-slot:hover .cbb-spine { transform: translateY(-4px); }
+.cbb-ch { min-height: 1px; border-radius: 1px; background: var(--background-modifier-hover); }
+.cbb-ch.is-1, .cbb-ch.is-2, .cbb-ch.is-3 { background: var(--interactive-accent); }
+.cbb-ch.is-1 { opacity: 0.48; }
+.cbb-ch.is-2 { opacity: 0.74; }
+.cbb-ch[data-chapter]:hover { opacity: 1; box-shadow: 0 0 0 1px var(--text-normal); }
+.cbb-slot .cbs-board { height: 9px; box-shadow: none; }
+.cbb-name { writing-mode: vertical-rl; margin-top: 6px; font-size: var(--font-ui-smaller); line-height: 1; color: var(--text-muted); white-space: nowrap; }
+.cbb-slot:hover .cbb-name, .cbb-slot:focus-visible .cbb-name { color: var(--text-normal); }
+.cbb-modal { width: min(720px, 94vw); }
+.cbb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; margin-bottom: 18px; }
+.cbb-grid .cbb-cell { position: relative; height: 34px; padding: 0; overflow: hidden; background: var(--background-modifier-hover); color: var(--text-muted); box-shadow: none; font-variant-numeric: tabular-nums; }
+.cbb-grid .cbb-cell.is-1 { background: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.3); color: var(--text-normal); }
+.cbb-grid .cbb-cell.is-2 { background: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.55); color: var(--text-normal); }
+.cbb-grid .cbb-cell.is-3 { background: var(--interactive-accent); color: var(--text-on-accent); }
+.cbb-grid .cbb-cell.is-on { box-shadow: 0 0 0 2px var(--text-normal); }
+.cbb-list h3 { margin: 0 0 6px; font-size: var(--font-ui-medium); }
+.cbb-list ul { max-height: 34vh; margin: 0 0 14px; padding-inline-start: 1.1em; overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) { .cbb-spine { transition: none; } }

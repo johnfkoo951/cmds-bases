@@ -6,6 +6,7 @@ import { needsTrim } from "../core/geometry.ts";
 import { Pictures } from "./pictures.ts";
 import type { PictureFacts } from "./pictures.ts";
 import { PublishModal, collect, shelfFile } from "./publish.ts";
+import { BIBLE_VIEW, BibleView, bibleOptions } from "./bible.ts";
 import { ShelfView, VIEW_TYPE, viewOptions } from "./view.ts";
 import { t } from "./i18n.ts";
 
@@ -18,6 +19,9 @@ interface Settings {
 }
 
 const DEFAULTS: Settings = { server: "https://books.cmdspace.work", tokenSecret: "", publishRecommenders: false, publishSummary: true };
+
+const SHELF_BASE = `filters:\n  or:\n    - '!note.cover_url.isEmpty()'\n    - file.hasTag("book")\n    - file.hasTag("📚Book")\nviews:\n  - type: ${VIEW_TYPE}\n    name: ${t.viewName}\n    order:\n      - status\n      - myRate\n      - category\n      - keywords\n      - recommended_by\n`;
+const BIBLE_BASE = `filters:\n  and:\n    - file.ext == "md"\nviews:\n  - type: ${BIBLE_VIEW}\n    name: ${t.bibleView}\n`;
 
 export default class CmdsBookshelf extends Plugin {
 	settings: Settings = { ...DEFAULTS };
@@ -38,9 +42,11 @@ export default class CmdsBookshelf extends Plugin {
 			factory: (controller, parent) => new ShelfView(controller, parent, this),
 			options: viewOptions,
 		});
+		this.registerBasesView(BIBLE_VIEW, { name: t.bibleView, icon: "book-marked", factory: (controller, parent) => new BibleView(controller, parent), options: bibleOptions });
 		this.addCommand({ id: "publish", name: t.publish, checkCallback: (checking) => this.withShelf(checking, (files) => new PublishModal(this, files).open()) });
 		this.addCommand({ id: "export", name: t.export, checkCallback: (checking) => this.withShelf(checking, (files) => void this.export(files)) });
-		this.addCommand({ id: "create", name: t.create, callback: () => void this.create() });
+		this.addCommand({ id: "create", name: t.create, callback: () => void this.create("Bookshelf", SHELF_BASE) });
+		this.addCommand({ id: "create-bible", name: t.createBible, callback: () => void this.create(t.bibleView, BIBLE_BASE) });
 		this.addSettingTab(new ShelfSettings(this));
 	}
 
@@ -89,10 +95,9 @@ export default class CmdsBookshelf extends Plugin {
 		new Notice(t.exported);
 	}
 
-	private async create(): Promise<void> {
-		const text = `filters:\n  or:\n    - '!note.cover_url.isEmpty()'\n    - file.hasTag("book")\n    - file.hasTag("📚Book")\nviews:\n  - type: ${VIEW_TYPE}\n    name: ${t.viewName}\n    order:\n      - status\n      - myRate\n      - category\n      - keywords\n      - recommended_by\n`;
-		let path = normalizePath("Bookshelf.base");
-		for (let n = 2; this.app.vault.getAbstractFileByPath(path); n++) path = normalizePath(`Bookshelf ${n}.base`);
+	private async create(name: string, text: string): Promise<void> {
+		let path = normalizePath(`${name}.base`);
+		for (let n = 2; this.app.vault.getAbstractFileByPath(path); n++) path = normalizePath(`${name} ${n}.base`);
 		const file = await this.app.vault.create(path, text);
 		await this.app.workspace.getLeaf("tab").openFile(file);
 		new Notice(t.created(path));

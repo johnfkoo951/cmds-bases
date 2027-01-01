@@ -43,6 +43,22 @@ const EN = {
 	merged: (n: number) => `${n} notes were about a book already on the shelf and were merged.`,
 	exported: "Saved the shelf file.",
 	created: (path: string) => `Made ${path}.`,
+	bibleView: "Bible shelf",
+	createBible: "Create a Bible shelf Base",
+	bibleBooks: "Books",
+	bibleAll: "All 66",
+	bibleNoted: "Only books with notes",
+	bibleOld: "Old Testament",
+	bibleNew: "New Testament",
+	bibleHeight: "Height of the books",
+	biblePassage: "Property with the passage",
+	biblePassageHint: "Tags and links are always read",
+	bibleCount: (notes: number, books: number, chapters: number) => `${notes} notes on ${chapters} of 1,189 chapters, in ${books} of 66 books`,
+	bibleEmpty: "No note here names a chapter yet. Tag one like #John3, or link to [[John 3]].",
+	bibleSpine: (name: string, all: number, noted: number) => `${name}, notes on ${noted} of ${all} chapters`,
+	bibleChapter: (name: string, chapter: number, notes: number) => `${name} ${chapter}, ${notes === 1 ? "1 note" : `${notes} notes`}`,
+	bibleBook: (notes: number) => (notes === 1 ? "1 note on this book" : `${notes} notes on this book`),
+	bibleNew1: "New note on this chapter",
 };
 
 const KO: typeof EN = {
@@ -88,6 +104,23 @@ const KO: typeof EN = {
 	merged: (n) => `노트 ${n}개는 이미 있는 책과 같은 책이라 합쳤습니다.`,
 	exported: "책장 파일을 저장했습니다.",
 	created: (path) => `${path}를 만들었습니다.`,
+	bibleView: "성경 책장",
+	createBible: "성경 책장 Base 만들기",
+	bibleBooks: "보일 책",
+	bibleAll: "66권 모두",
+	bibleNoted: "노트가 있는 책만",
+	bibleOld: "구약",
+	bibleNew: "신약",
+	bibleHeight: "책 높이",
+	biblePassage: "본문을 적은 속성",
+	biblePassageHint: "태그와 링크는 늘 읽습니다",
+	bibleCount: (notes, books, chapters) => `노트 ${notes}개, 66권 가운데 ${books}권, 1,189장 가운데 ${chapters}장`,
+	bibleEmpty: "장을 적은 노트가 아직 없습니다. #John3이나 #요한복음3 같은 태그를 달거나 [[John 3]]으로 링크해 보세요.",
+	bibleSpine: (name, all, noted) => `${name}, ${all}장 가운데 ${noted}장에 노트가 있음`,
+	bibleChapter: (name, chapter, notes) => `${name} ${chapter}${name === "시편" ? "편" : "장"}, 노트 ${notes}개`,
+	bibleBook: (notes) => `이 책의 노트 ${notes}개`,
+	bibleNew1: "이 장의 새 노트",
 };
 
-export const t = getLanguage() === "ko" ? KO : EN;
+export const lang = getLanguage() === "ko" ? "ko" : "en";
+export const t = lang === "ko" ? KO : EN;
