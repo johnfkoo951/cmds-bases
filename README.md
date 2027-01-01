@@ -4,7 +4,7 @@
 
 More ways to look at an Obsidian Base. Each view draws your notes as the thing they are about: book notes as a shelf of real spines, Bible study notes as the 66 books of the Bible. The bookshelf can also be published to the web.
 
-![Book notes shown as spines on a shelf in Obsidian](docs/obsidian-shelf.jpg)
+![A Base of book notes switched from a table to a shelf of spines](docs/table-to-shelf.webp)
 
 ## What is in here
 
@@ -20,14 +20,21 @@ More ways to look at an Obsidian Base. Each view draws your notes as the thing t
 
 Book notes as spines, each drawn to its actual size in millimetres.
 
+![A spine clicked on the shelf turns into the whole book](docs/pull-out-a-book.webp)
+
 - A spine photo is used when the note has one (`spine_url`). Without it the title is lettered on a colour taken from the cover.
 - Width, height and thickness come from `bookWidth`, `bookHeight` and `bookThickness` in millimetres. When there is a spine photo, the spine is drawn in the photo's own proportions, because bookstores often round the thickness they list. With neither, thickness is estimated from the page count and marked as a guess.
 - Click a book to pull it out: it turns from spine to cover, with its sizes drawn beside it. Drag to turn it.
 - Sorting, grouping and filtering are the Base's own. Without a sort, books stand by topic, then author, then height.
 
+| | |
+|---|---|
+| ![Spines on shelves in the dark theme](docs/shelf-dark.jpg) Spine photos in their own proportions | ![A close look at a few spines](docs/shelf-close.jpg) Any scale, from a wall of books to a close look |
+| ![Books grouped by subject](docs/shelf-by-subject.jpg) Grouped by a property, here the subject | ![Classics without photos, lettered on coloured cloth](docs/shelf-without-photos.jpg) No photos needed: the title on a colour, the thickness from the page count |
+
 ## Bible shelf
 
-![The 66 books of the Bible as spines, with the chapters that have notes shaded](docs/bible-shelf.jpg)
+![Chapters of the Bible shelf opened one after another](docs/bible-shelf.webp)
 
 The 66 books of the Bible as spines, one band a chapter, darker where more of your notes are. It shows at a glance what you have read closely and what you have not opened yet.
 
@@ -36,6 +43,25 @@ The 66 books of the Bible as spines, one band a chapter, darker where more of yo
 - Group the Base by year or speaker and each group gets a shelf of its own.
 - Nothing from this view is published. The publishing command only takes books from the Bookshelf view.
 - **Create a Bible shelf Base** makes one to start from. Add a folder or tag filter, so that only your study notes are counted.
+
+| | |
+|---|---|
+| ![The notes on John 3](docs/bible-chapter.jpg) The notes on one chapter | ![A shelf for each year](docs/bible-years.jpg) Grouped by year |
+| ![The whole Bible shelf in the light theme](docs/bible-light.jpg) The light theme | ![The whole Bible shelf in the dark theme](docs/bible-dark.jpg) The dark theme |
+
+The study notes in these pictures are made up.
+
+## On a phone
+
+Both views fit a narrow screen too. These pictures were taken in Obsidian's mobile mode on a computer.
+
+<img src="docs/phone-shelf.jpg" width="250" alt="The bookshelf on a phone"> <img src="docs/phone-book.jpg" width="250" alt="A book pulled out on a phone"> <img src="docs/phone-bible.jpg" width="250" alt="The Bible shelf on a phone">
+
+## The shelf on the web
+
+![A published shelf with one book open](docs/web-book.jpg)
+
+One command publishes the bookshelf to [books.cmdspace.work](https://books.cmdspace.work), where it can be filtered by topic, keyword and cover colour, and others can leave comments.
 
 ## Install the plugin
 
