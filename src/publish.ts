@@ -1,6 +1,6 @@
 import { Modal, Notice, Setting, requestUrl } from "obsidian";
 import type { TFile } from "obsidian";
-import type CmdsBookshelf from "./main.ts";
+import type CmdsBases from "./main.ts";
 import type { Book, ShelfFile } from "../core/types.ts";
 import { mergeBooks, readSummary, unifyWords } from "../core/extract.ts";
 import { needsTrim } from "../core/geometry.ts";
@@ -9,7 +9,7 @@ import { t } from "./i18n.ts";
 const CHUNK = 100;
 
 /** Notes → books ready to leave the vault. Private notes and whatever the settings hold back are dropped here. */
-export async function collect(plugin: CmdsBookshelf, files: TFile[]): Promise<{ books: Book[]; merged: number }> {
+export async function collect(plugin: CmdsBases, files: TFile[]): Promise<{ books: Book[]; merged: number }> {
 	const { app, settings, pictures } = plugin;
 	const books: Book[] = [];
 	for (const file of files) {
@@ -39,7 +39,7 @@ export function shelfFile(books: Book[]): ShelfFile {
 export class PublishModal extends Modal {
 	private replace = true;
 
-	constructor(private plugin: CmdsBookshelf, private files: TFile[]) { super(plugin.app); }
+	constructor(private plugin: CmdsBases, private files: TFile[]) { super(plugin.app); }
 
 	onOpen(): void { void this.fill(); }
 	onClose(): void { this.contentEl.empty(); }
@@ -71,7 +71,7 @@ export class PublishModal extends Modal {
 	}
 }
 
-async function send(plugin: CmdsBookshelf, books: Book[], replace: boolean): Promise<void> {
+async function send(plugin: CmdsBases, books: Book[], replace: boolean): Promise<void> {
 	const token = plugin.token();
 	if (!token) throw new Error(t.noToken);
 	// The full list of keys goes with the last part, so nothing is removed until every book has arrived.

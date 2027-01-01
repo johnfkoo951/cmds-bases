@@ -1,8 +1,8 @@
-# CMDS Bookshelf
+# CMDS Bases
 
 🇬🇧 English | [🇰🇷 한국어](README.ko.md)
 
-Your Obsidian book notes as a shelf of real spines, each drawn to its actual size in millimetres, in the app and on the web.
+More ways to look at an Obsidian Base. Each view draws your notes as the thing they are about: book notes as a shelf of real spines, Bible study notes as the 66 books of the Bible. The bookshelf can also be published to the web.
 
 ![Book notes shown as spines on a shelf in Obsidian](docs/obsidian-shelf.jpg)
 
@@ -16,16 +16,20 @@ Your Obsidian book notes as a shelf of real spines, each drawn to its actual siz
 | Shared code | `core/` | Reading notes, sizes, colours, filters and the spine styles both sides use |
 | Database | `supabase/` | One SQL migration: shelves, comments, reports, publishing keys |
 
-## The shelf
+## Bookshelf
+
+Book notes as spines, each drawn to its actual size in millimetres.
 
 - A spine photo is used when the note has one (`spine_url`). Without it the title is lettered on a colour taken from the cover.
 - Width, height and thickness come from `bookWidth`, `bookHeight` and `bookThickness` in millimetres. When there is a spine photo, the spine is drawn in the photo's own proportions, because bookstores often round the thickness they list. With neither, thickness is estimated from the page count and marked as a guess.
 - Click a book to pull it out: it turns from spine to cover, with its sizes drawn beside it. Drag to turn it.
 - Sorting, grouping and filtering are the Base's own. Without a sort, books stand by topic, then author, then height.
 
-## The Bible shelf
+## Bible shelf
 
-A second view for Bases: the 66 books of the Bible as spines, one band a chapter, darker where more of your notes are. It shows at a glance what you have read closely and what you have not opened yet.
+![The 66 books of the Bible as spines, with the chapters that have notes shaded](docs/bible-shelf.jpg)
+
+The 66 books of the Bible as spines, one band a chapter, darker where more of your notes are. It shows at a glance what you have read closely and what you have not opened yet.
 
 - It reads what study notes usually have: tags such as `#John3`, `#bible/John/3` or `#요한복음3`, and links such as `[[John 3]]` or `[[John 3#16]]`. English and Korean names and common short forms work. A property with the passage written out (`Luke 1:46-56`, `창세기 1-3장`) can be chosen in the view's settings.
 - Click a chapter to see its notes, or start a new one there. Arrow keys walk the shelf and the chapters.
@@ -35,16 +39,25 @@ A second view for Bases: the 66 books of the Bible as spines, one band a chapter
 
 ## Install the plugin
 
-Open its page in the [community directory](https://community.obsidian.md/plugins/cmds-bookshelf) and press **Add to Obsidian**, or search for "CMDS Bookshelf" in Settings → Community plugins → Browse. By hand: download `main.js`, `manifest.json` and `styles.css` from a release into `.obsidian/plugins/cmds-bookshelf/`, then press the reload button beside **Installed plugins** and turn it on. Until it is on, a Base with this view says `Unknown view type: cmds-bookshelf`. Obsidian 1.11.4 or newer.
+Open its page in the [community directory](https://community.obsidian.md/plugins/cmds-bases) and press **Add to Obsidian**, or search for "CMDS Bases" in Settings → Community plugins → Browse. By hand: download `main.js`, `manifest.json` and `styles.css` from a release into `.obsidian/plugins/cmds-bases/`, then press the reload button beside **Installed plugins** and turn it on. Until it is on, a Base with one of these views says `Unknown view type`. Obsidian 1.11.4 or newer.
+
+## Coming from CMDS Bookshelf
+
+CMDS Bases is the next version of CMDS Bookshelf under a name that fits more than one view. CMDS Bookshelf gets no more updates.
+
+1. Install CMDS Bases and turn it on. On its first run it copies the settings CMDS Bookshelf had saved, so the publishing key does not have to be entered again.
+2. Turn CMDS Bookshelf off, or uninstall it, and restart Obsidian. With both on, Obsidian reports that the view is registered twice.
+
+Bases you already made keep working without changes. Hotkeys set for the old commands have to be set again.
 
 ## What leaves your vault
 
-Nothing, until you run **Publish this shelf**. Then: title, authors, publisher, size, pages, category, keywords, tags, reading status, rating, the `myComment` property, picture addresses, and the summary lines if you leave that on. The note body, the publisher's description, the table of contents and excerpts are never sent. Notes with `private: true` are skipped. Names of people who recommended books are left out unless you turn them on. The publishing key is kept in Obsidian's secret storage.
+Nothing, until you run **Publish this bookshelf**. Then: title, authors, publisher, size, pages, category, keywords, tags, reading status, rating, the `myComment` property, picture addresses, and the summary lines if you leave that on. The note body, the publisher's description, the table of contents and excerpts are never sent. Notes with `private: true` are skipped. Names of people who recommended books are left out unless you turn them on. The publishing key is kept in Obsidian's secret storage.
 
 ## Network use and accounts
 
 - **Pictures.** The shelf view loads covers and spines from the addresses in your notes (`cover_url`, `spine_url`), usually a bookstore such as `image.yes24.com`. The first time it sees a picture it also reads its colour and proportions, and keeps the result in the plugin's own data file.
-- **Publishing, optional.** Only the command **Publish this shelf** sends anything, and only to the website in the settings, `https://books.cmdspace.work` unless you change it. Publishing needs a free account there (Google sign-in) and a key you make on its My page. The shelf view itself needs no account. What the website keeps, and for how long, is in its [privacy notice](https://books.cmdspace.work/privacy).
+- **Publishing, optional.** Only the command **Publish this bookshelf** sends anything, and only to the website in the settings, `https://books.cmdspace.work` unless you change it. Publishing needs a free account there (Google sign-in) and a key you make on its My page. The shelf view itself needs no account. What the website keeps, and for how long, is in its [privacy notice](https://books.cmdspace.work/privacy).
 - No telemetry, no ads, no payment. The plugin reads only notes in your vault.
 
 ## Develop

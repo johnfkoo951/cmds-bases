@@ -1,9 +1,9 @@
 {
-	"name": "cmds-bookshelf",
-	"version": "0.1.5",
+	"name": "cmds-bases",
+	"version": "0.2.0",
 	"private": true,
 	"type": "module",
-	"description": "Obsidian book notes as a shelf of real spines, in the app and on the web",
+	"description": "Views for Obsidian Bases: a bookshelf of real spines and a Bible shelf, with a website for the bookshelf",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",

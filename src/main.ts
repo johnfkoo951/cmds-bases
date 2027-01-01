@@ -18,21 +18,25 @@ interface Settings {
 	publishSummary: boolean;
 }
 
+interface Saved { settings?: Partial<Settings>; pictures?: Partial<PictureFacts> }
+
 const DEFAULTS: Settings = { server: "https://books.cmdspace.work", tokenSecret: "", publishRecommenders: false, publishSummary: true };
 
 const SHELF_BASE = `filters:\n  or:\n    - '!note.cover_url.isEmpty()'\n    - file.hasTag("book")\n    - file.hasTag("📚Book")\nviews:\n  - type: ${VIEW_TYPE}\n    name: ${t.viewName}\n    order:\n      - status\n      - myRate\n      - category\n      - keywords\n      - recommended_by\n`;
 const BIBLE_BASE = `filters:\n  and:\n    - file.ext == "md"\nviews:\n  - type: ${BIBLE_VIEW}\n    name: ${t.bibleView}\n`;
 
-export default class CmdsBookshelf extends Plugin {
+export default class CmdsBases extends Plugin {
 	settings: Settings = { ...DEFAULTS };
 	pictures!: Pictures;
 	shelves = new Set<ShelfView>();
 	private facts: PictureFacts = { colors: {}, boxes: {}, ratios: {} };
 
 	async onload(): Promise<void> {
-		const saved = (await this.loadData()) as { settings?: Partial<Settings>; pictures?: Partial<PictureFacts> } | null;
+		const own = (await this.loadData()) as Saved | null;
+		const saved = own ?? (await this.inherited());
 		this.settings = { ...DEFAULTS, ...saved?.settings };
 		this.facts = { colors: { ...saved?.pictures?.colors }, boxes: { ...saved?.pictures?.boxes }, ratios: { ...saved?.pictures?.ratios } };
+		if (!own && saved) await this.save();
 		const refresh = debounce(() => { for (const shelf of this.shelves) shelf.onDataUpdated(); void this.save(); }, 600, true);
 		this.pictures = new Pictures(this.facts, refresh);
 
@@ -43,11 +47,23 @@ export default class CmdsBookshelf extends Plugin {
 			options: viewOptions,
 		});
 		this.registerBasesView(BIBLE_VIEW, { name: t.bibleView, icon: "book-marked", factory: (controller, parent) => new BibleView(controller, parent), options: bibleOptions });
-		this.addCommand({ id: "publish", name: t.publish, checkCallback: (checking) => this.withShelf(checking, (files) => new PublishModal(this, files).open()) });
-		this.addCommand({ id: "export", name: t.export, checkCallback: (checking) => this.withShelf(checking, (files) => void this.export(files)) });
-		this.addCommand({ id: "create", name: t.create, callback: () => void this.create("Bookshelf", SHELF_BASE) });
-		this.addCommand({ id: "create-bible", name: t.createBible, callback: () => void this.create(t.bibleView, BIBLE_BASE) });
+		this.addCommand({ id: "publish-bookshelf", name: t.publish, checkCallback: (checking) => this.withShelf(checking, (files) => new PublishModal(this, files).open()) });
+		this.addCommand({ id: "export-bookshelf", name: t.export, checkCallback: (checking) => this.withShelf(checking, (files) => void this.export(files)) });
+		this.addCommand({ id: "create-bookshelf", name: t.create, callback: () => void this.create("Bookshelf", SHELF_BASE) });
+		this.addCommand({ id: "create-bible-shelf", name: t.createBible, callback: () => void this.create(t.bibleView, BIBLE_BASE) });
 		this.addSettingTab(new ShelfSettings(this));
+	}
+
+	/** On the very first run: what CMDS Bookshelf, the plugin this one grew out of, had saved. The publishing key is in Obsidian's secret storage, so its name is enough. */
+	private async inherited(): Promise<Saved | null> {
+		const { adapter, configDir } = this.app.vault;
+		const path = normalizePath(`${configDir}/plugins/cmds-bookshelf/data.json`);
+		try {
+			if (!(await adapter.exists(path))) return null;
+			const saved = JSON.parse(await adapter.read(path)) as Saved | null;
+			if (saved) new Notice(t.inherited, 0);
+			return saved;
+		} catch { return null; }
 	}
 
 	/** A note as a book, with what is already known about its pictures. Unknown pictures are read in the background. */
@@ -105,16 +121,16 @@ export default class CmdsBookshelf extends Plugin {
 }
 
 class ShelfSettings extends PluginSettingTab {
-	constructor(private plugin: CmdsBookshelf) { super(plugin.app, plugin); }
+	constructor(private plugin: CmdsBases) { super(plugin.app, plugin); }
 
 	/** Obsidian 1.13 and later draws the tab from this list and finds it in the settings search. Keep it in step with display(). */
 	getSettingDefinitions(): SettingDefinitionItem<keyof Settings>[] {
-		return [
+		return [{ type: "group", heading: t.webHeading, items: [
 			{ name: t.tokenName, desc: t.tokenDesc, render: (row) => { this.addKey(row); } },
 			{ name: t.recName, desc: t.recDesc, control: { type: "toggle", key: "publishRecommenders" } },
 			{ name: t.sumName, desc: t.sumDesc, control: { type: "toggle", key: "publishSummary" } },
 			{ name: t.serverName, desc: t.serverDesc, control: { type: "text", key: "server", placeholder: DEFAULTS.server } },
-		];
+		] }];
 	}
 
 	/** The inherited version saves the settings alone, over the picture facts kept in the same file. */
@@ -135,6 +151,7 @@ class ShelfSettings extends PluginSettingTab {
 		const { containerEl, plugin } = this;
 		const { settings } = plugin;
 		containerEl.empty();
+		new Setting(containerEl).setName(t.webHeading).setHeading();
 		this.addKey(new Setting(containerEl).setName(t.tokenName).setDesc(t.tokenDesc));
 		new Setting(containerEl).setName(t.recName).setDesc(t.recDesc).addToggle((c) =>
 			c.setValue(settings.publishRecommenders).onChange((v) => { settings.publishRecommenders = v; void plugin.save(); }));

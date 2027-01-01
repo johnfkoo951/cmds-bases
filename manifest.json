@@ -1,9 +1,9 @@
 {
-	"id": "cmds-bookshelf",
-	"name": "CMDS Bookshelf",
-	"version": "0.1.5",
+	"id": "cmds-bases",
+	"name": "CMDS Bases",
+	"version": "0.2.0",
 	"minAppVersion": "1.11.4",
-	"description": "Show book notes in a Base as a shelf of real spines, drawn to their actual size in millimetres, and publish the shelf to the web.",
+	"description": "Add views to Bases: a bookshelf of real spines at their actual size that can be published to the web, and a Bible shelf shaded by the chapters your notes are on.",
 	"author": "Yohan Koo",
 	"authorUrl": "https://cmdspace.work",
 	"isDesktopOnly": false

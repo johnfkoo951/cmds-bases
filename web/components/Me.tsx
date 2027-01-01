@@ -43,7 +43,7 @@ export function Me() {
 				<h2>내 책장</h2>
 				{me.count > 0
 					? <p><Link href={`/@${me.handle}`}>책 {me.count.toLocaleString("ko-KR")}권</Link>이 꽂혀 있습니다.{me.updatedAt && ` ${day(me.updatedAt)}에 올렸습니다.`} <Sure ask="책장 비우기" sure="정말 비우기" go={() => act(() => call("clear_shelf"), "책장을 비웠습니다.")} /></p>
-					: <p>아직 비어 있습니다. 옵시디언의 CMDS Bookshelf 플러그인에서 올립니다.</p>}
+					: <p>아직 비어 있습니다. 옵시디언의 CMDS Bases 플러그인에서 올립니다.</p>}
 			</section>
 			<section>
 				<h2>올리기 열쇠</h2>

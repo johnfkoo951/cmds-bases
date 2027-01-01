@@ -1,6 +1,6 @@
 import { BasesView, Keymap, Menu, Modal, TFile } from "obsidian";
 import type { App, BasesAllOptions, BasesEntry, BasesPropertyId, QueryController } from "obsidian";
-import type CmdsBookshelf from "./main.ts";
+import type CmdsBases from "./main.ts";
 import type { Book } from "../core/types.ts";
 import { STATUS_LABEL } from "../core/types.ts";
 import { sizeText, spineSize, thicknessByPhoto } from "../core/geometry.ts";
@@ -24,7 +24,7 @@ export class ShelfView extends BasesView {
 	private root: HTMLElement;
 	private placed = new Map<string, Placed>();
 
-	constructor(controller: QueryController, parent: HTMLElement, private plugin: CmdsBookshelf) {
+	constructor(controller: QueryController, parent: HTMLElement, private plugin: CmdsBases) {
 		super(controller);
 		this.root = parent.createDiv({ cls: "cbs-view" });
 		this.registerDomEvent(this.root, "click", (e) => this.onPick(e));
