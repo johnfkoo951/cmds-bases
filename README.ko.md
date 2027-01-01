@@ -99,7 +99,9 @@ npm run build
 ```bash
 cd web
 npm install
-node dev/supabase-local.mjs 54399
+curl -s https://books.cmdspace.work/@yohan/shelf.json -o /tmp/shelf.json
+node dev/fill.mjs /tmp/shelf-db /tmp/shelf.json
+node dev/supabase-local.mjs 54399 /tmp/shelf-db
 ```
 
 ```bash
